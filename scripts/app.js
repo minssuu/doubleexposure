@@ -7,10 +7,11 @@
   const novel = window.NOVEL || {title:"", paragraphs:[]};
   const tmi = window.TMI || {};
   const titles = {entry:"", home:"", world:"세계관 & 과거 스토리", room:scenes.room.title, case:scenes.case.title,
-    novel:novel.title, "tmi-jen":tmi.jen?.title || "정현의 TMI", "tmi-yujeong":tmi.yujeong?.title || "유정의 TMI"};
+    novel:novel.title, "tmi-jen":tmi.jen?.title || "이정현", "tmi-yujeong":tmi.yujeong?.title || "강유정"};
   // 화면마다 '뒤로'의 기준이 되는 상위 화면
   const parents = {home:"entry", world:"home", room:"home", case:"home", novel:"world", "tmi-jen":"world", "tmi-yujeong":"world"};
-  const readerPages = {novel:novel, "tmi-jen":tmi.jen, "tmi-yujeong":tmi.yujeong};
+  const readerPages = {novel:novel};
+  const profilePages = {"tmi-jen":tmi.jen, "tmi-yujeong":tmi.yujeong};
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const audio = $("audio");
   const surface = $("surface");
@@ -276,21 +277,24 @@
     return area;
   }
 
+  // 소리 없이 무한 반복되는 배경 영상 (세계관·인물 페이지 상단)
+  function loopVideo(src, poster) {
+    const clip = el("video");
+    Object.assign(clip, {muted:true, defaultMuted:true, loop:true, autoplay:true, playsInline:true, preload:"auto"});
+    clip.setAttribute("muted",""); clip.setAttribute("playsinline",""); clip.setAttribute("aria-hidden","true");
+    clip.disablePictureInPicture = true;
+    if (poster) clip.poster = new URL(poster, document.baseURI).href;
+    clip.src = src;
+    requestAnimationFrame(() => clip.play().catch(() => {}));
+    return clip;
+  }
+
   /* ── 세계관 페이지 ── */
   function makeWorld() {
     const wrap = el("div","world-page");
     const hero = el("div","world-hero");
-    if (worldVideo) {
-      // 소리 없이 무한 반복되는 비주얼 영상
-      const clip = el("video");
-      Object.assign(clip, {muted:true, defaultMuted:true, loop:true, autoplay:true, playsInline:true, preload:"auto"});
-      clip.setAttribute("muted",""); clip.setAttribute("playsinline",""); clip.setAttribute("aria-hidden","true");
-      clip.disablePictureInPicture = true;
-      if (worldPoster) clip.poster = new URL(worldPoster, document.baseURI).href;
-      clip.src = worldVideo;
-      hero.append(clip);
-      requestAnimationFrame(() => clip.play().catch(() => {}));
-    } else hero.style.setProperty("--photo",cssImage(world));
+    if (worldVideo) hero.append(loopVideo(worldVideo, worldPoster));
+    else hero.style.setProperty("--photo",cssImage(world));
     wrap.append(hero, el("p","world-kicker","STORY"));
     const card = el("button","novel-card");
     card.dataset.page = "novel";
@@ -299,7 +303,7 @@
     meta.append(icon("arrow"));
     card.append(el("strong","",novel.title), meta);
     const row = el("nav","tmi-row");
-    row.setAttribute("aria-label","인물 TMI");
+    row.setAttribute("aria-label","인물 소개");
     // 버튼 그림은 새 이미지를 받으면 photo 자리에 경로를 넣으면 됩니다.
     const tmiButton = (id, label, photo) => {
       const button = el("button","tmi-btn" + (photo ? " has-photo" : ""));
@@ -312,7 +316,57 @@
     wrap.append(card, row);
     return wrap;
   }
-  /* ── 소설·TMI 읽기 페이지 (작은 글씨 고정) ── */
+  /* ── 인물 상세 페이지: 상단 배경 영상 + 기본 정보 + 펼쳐 보는 TMI ── */
+  function makeProfile(id) {
+    const data = profilePages[id] || {};
+    const wrap = el("div","world-page profile-page");
+    const hero = el("div","world-hero profile-hero");
+    if (data.video) hero.append(loopVideo(data.video, data.poster));
+    else if (data.poster) hero.style.setProperty("--photo",cssImage(data.poster));
+    const name = el("div","profile-name");
+    name.append(el("small","","PROFILE"), el("h1","",data.title || titles[id]));
+    hero.append(name);
+    wrap.append(hero);
+    const rows = data.profile || [];
+    if (rows.length) {
+      const facts = el("dl","profile-facts");
+      for (const [label, value] of rows) {
+        const row = el("div");
+        row.append(el("dt","",label), el("dd","",value));
+        facts.append(row);
+      }
+      wrap.append(facts);
+    }
+    const notes = data.tmi || [];
+    wrap.append(el("p","world-kicker","TMI"));
+    const list = el("div","tmi-list");
+    if (!notes.length) list.append(el("p","tmi-empty","아직 준비 중이에요."));
+    notes.forEach((text, n) => {
+      const item = el("div","tmi-item");
+      const head = el("button","tmi-head");
+      const bodyId = id + "-tmi-" + (n + 1);
+      head.setAttribute("aria-expanded","false");
+      head.setAttribute("aria-controls",bodyId);
+      head.append(el("span","tmi-no",String(n + 1).padStart(2,"0")), el("strong","","TMI " + (n + 1)), icon("down"));
+      const panelBox = el("div","tmi-body");
+      panelBox.id = bodyId;
+      const inner = el("div");
+      inner.append(el("p","",text));
+      panelBox.append(inner);
+      head.addEventListener("click", () => {
+        const open = !item.classList.contains("open");
+        item.classList.toggle("open", open);
+        head.setAttribute("aria-expanded", String(open));
+        if (open) play(inner, [{opacity:0, translate:"0 -6px"}], motion.soft);
+      });
+      item.append(head, panelBox);
+      list.append(item);
+    });
+    wrap.append(list);
+    return wrap;
+  }
+
+  /* ── 소설 읽기 페이지 (작은 글씨 고정) ── */
   function makeReader(id) {
     const data = readerPages[id] || {title:"", paragraphs:[]};
     const reader = el("article","reader");
@@ -332,6 +386,8 @@
     return reader;
   }
   surface.addEventListener("scroll",() => {
+    // 배경 영상 위로 글이 올라오면 상단 로고 뒤를 어둡게 깔아 겹쳐 보이지 않게 합니다.
+    document.body.classList.toggle("mast-solid", surface.scrollTop > surface.clientWidth * .45);
     const bar = surface.querySelector(".reader-progress i");
     if (!bar) return;
     const max = surface.scrollHeight - surface.clientHeight;
@@ -438,14 +494,15 @@
         if (card) origin = relativeRect(card);
       }
       document.body.dataset.page = page;
+      document.body.classList.remove("mast-solid");
       $("entry").hidden = !entrance;
       runEntryClip(entrance);
       $("shell").hidden = entrance;
       // 읽기 화면에서는 로고 아래 작은 제목을 띄우지 않습니다.
-      $("place").textContent = readerPages[page] ? "" : titles[page];
+      $("place").textContent = readerPages[page] ? "" : profilePages[page] ? "인물 소개" : titles[page];
       document.title = titles[page] ? titles[page] + " · 이중노출" : "이중노출";
       const next = page === "home" ? makeHome() : Object.hasOwn(scenes,page) ? makeScene(page)
-        : page === "world" ? makeWorld() : readerPages[page] ? makeReader(page) : null;
+        : page === "world" ? makeWorld() : profilePages[page] ? makeProfile(page) : readerPages[page] ? makeReader(page) : null;
       surface.replaceChildren(...(next ? [next] : []));
       surface.scrollTop = page === "home" ? homeScroll : 0;
       if (oldPage) {
