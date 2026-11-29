@@ -28,9 +28,8 @@ function createViewer({frame, motion, play, reduced, onPage, onRequestClose}) {
   function paint() {
     const many = item.pages.length > 1;
     overlay.classList.toggle("single", !many);
-    overlay.querySelector(".iv-count").textContent = item.back
-      ? (flipped ? "뒷면" : "앞면") + " · 사진을 누르면 뒤집혀요"
-      : many ? (index + 1) + " / " + item.pages.length : "";
+    // 앞뒷면 사진은 안내 문구 없이 둡니다 — 눌러 본 사람만 뒷면을 발견하는 이스터에그.
+    overlay.querySelector(".iv-count").textContent = many && !item.back ? (index + 1) + " / " + item.pages.length : "";
     overlay.querySelector(".iv-prev").disabled = index === 0;
     overlay.querySelector(".iv-next").disabled = index === item.pages.length - 1;
     preload(index + 1);
