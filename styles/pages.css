@@ -119,9 +119,9 @@ body.mast-solid .mast {background-color:#0e151ee6; -webkit-backdrop-filter:blur(
 @media (prefers-reduced-motion: reduce) {.tmi-body, .tmi-head svg {transition:none}}
 
 /* ── 소설·TMI 읽기 ─────────────────────────────── */
-body[data-page="novel"] #surface {background:#10141a; scrollbar-width:thin}
+body[data-page="novel"] #surface {background:#10141a}
 .reader {--fs:clamp(14px,3.8cqw,25px); width:min(86%,46em); margin:0 auto; padding:4cqw 0 14cqw; color:#e9e4da; font-family:var(--serif)}
-.reader-progress {position:sticky; top:0; z-index:2; height:max(2px,.45cqw); margin:0 -8.2%; background:#ffffff10}
+.reader-progress {position:sticky; top:0; z-index:2; height:max(2px,.45cqw); margin:0 -8.1%; background:#ffffff10}
 .reader-progress i {display:block; height:100%; background:#d8cbb4; transform-origin:0 50%; transform:scaleX(0)}
 .reader-head {text-align:center; padding:8cqw 0 8cqw}
 .reader-head h1 {margin:0; font-size:clamp(1.3rem,6.8cqw,4.4rem); font-weight:700; letter-spacing:-.03em; line-height:1.3; color:#f6f1e7; word-break:keep-all}

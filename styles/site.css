@@ -47,7 +47,8 @@ svg {display: block; width: 24px; height: 24px; fill: none; stroke: currentColor
 .icon-button {display:grid; place-items:center; width:44px; height:44px; flex:0 0 auto; border-radius:50%; transition:background .2s}
 .icon-button:hover {opacity:.75}
 .back {position:absolute; left:0}
-#surface {position:absolute; top:var(--head); bottom:var(--foot); width:100%; overflow:auto; overscroll-behavior:contain; outline:none; scrollbar-color:#63717a transparent}
+#surface {position:absolute; top:var(--head); bottom:var(--foot); width:100%; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; outline:none; scrollbar-width:none}
+#surface::-webkit-scrollbar {display:none; width:0; height:0}
 .home {
   height:100%; width:calc(100% - 6.6cqw); margin:auto; position:relative; isolation:isolate;
   display:grid; grid-template-rows:auto minmax(0,1fr); gap:2.9cqw; padding:1.8cqw 0 1.7cqw;
@@ -350,3 +351,7 @@ input[type="range"]:focus-visible::-moz-range-thumb {transform:scale(1.65); back
 
 @media (prefers-reduced-motion:reduce) {.pl-tile:before {animation:none} .lyrics p {filter:none !important}}
 @media (prefers-reduced-motion:reduce) {*,*:before,*:after {animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}}
+
+/* 사이트 전체에서 스크롤바를 숨깁니다(스크롤은 그대로 됨). */
+* {scrollbar-width:none}
+*::-webkit-scrollbar {display:none; width:0; height:0}
