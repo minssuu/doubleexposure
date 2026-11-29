@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#18242b">
+  <meta name="description" content="이중노출. 유정의 방과 정현의 캐리어에 담긴 기억을 둘러보세요.">
+  <title>이중노출</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles/site.css">
+  <link rel="stylesheet" href="./styles/phone.css">
+  <link rel="stylesheet" href="./styles/pages.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+  <script defer src="./content/scenes.js"></script>
+  <script defer src="./content/music.js"></script>
+  <script defer src="./content/phones.js"></script>
+  <script defer src="./content/novel.js"></script>
+  <script defer src="./content/tmi.js"></script>
+  <script defer src="./scripts/viewer.js"></script>
+  <script defer src="./scripts/phone.js"></script>
+  <script defer src="./scripts/lyrics.js"></script>
+  <script defer src="./scripts/app.js"></script>
+</head>
+<body data-page="entry">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m5 5 11 7-11 7z" fill="currentColor" stroke="none"/><path d="M18 5.5v13" stroke-width="2.4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z" fill="currentColor" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.8v12.4m7-12.4v12.4" stroke-width="3.6"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 17V6l11-2v11M9 9l11-2"/><ellipse cx="6.5" cy="18" rx="2.5" ry="2"/><ellipse cx="17.5" cy="16" rx="2.5" ry="2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  </defs></svg>
+
+  <div id="frame">
+  <section id="entry" aria-label="입장 화면">
+    <video class="entry-photo" aria-hidden="true" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback></video><div class="entry-shade"></div>
+    <div class="finder" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <button id="enter" aria-label="이중노출 촬영 시작">
+      <img class="work-logo" alt="이중노출"><span class="enter-hint">촬영 시작</span>
+    </button>
+    <div class="focus-scale" aria-hidden="true"><i></i></div>
+  </section>
+
+  <div id="shell" hidden>
+    <header class="mast"><div class="mast-inner">
+      <button id="back" class="icon-button back" aria-label="뒤로가기"><svg><use href="#i-back"/></svg></button>
+      <button class="mast-title" id="logo-home" aria-label="메인으로"><img class="work-logo" alt="이중노출"><span id="place"></span></button>
+    </div></header>
+    <main id="surface" tabindex="-1"></main>
+
+    <section id="player" aria-label="뮤직 플레이어" inert aria-hidden="true">
+      <div class="player-inner">
+        <div class="views">
+          <div id="now-view" class="view">
+            <header class="now-stage"><div class="now-copy"><h2 id="now-title" tabindex="-1"></h2><p id="now-artist"></p></div></header>
+            <div id="lyric-area" class="lyrics" role="region" aria-label="곡 가사" tabindex="0"></div>
+            <nav class="playlists" aria-label="플레이리스트" id="playlist-tiles"></nav>
+          </div>
+          <section id="list-view" class="view" hidden>
+            <header class="pl-head">
+              <div id="list-cover" class="pl-art" aria-hidden="true"></div>
+              <div class="pl-head-copy"><small>플레이리스트</small><h2 id="list-title" tabindex="-1"></h2><p id="list-sub"></p></div>
+            </header>
+            <div class="pl-actions"><button id="list-play" class="pill"><svg aria-hidden="true"><use href="#i-play"/></svg><span>재생</span></button></div>
+            <div id="track-list"></div>
+          </section>
+        </div>
+        <div class="timeline"><input id="seek" type="range" min="0" max="1" step="0.1" value="0" aria-label="재생 위치"><div><span id="elapsed">0:00</span><span id="length"></span></div></div>
+      </div>
+    </section>
+
+    <footer class="dock"><div class="dock-progress" aria-hidden="true"><i id="dock-bar"></i></div><div class="dock-inner">
+      <button id="play" class="icon-button play" aria-label="재생"><svg><use href="#i-play"/></svg></button>
+      <button id="next" class="icon-button" aria-label="다음 곡"><svg><use href="#i-next"/></svg></button>
+      <button id="track-info" aria-label="뮤직 플레이어 열기" aria-controls="player"><strong id="mini-title"></strong><span id="mini-artist"></span></button>
+      <div class="volume"><button id="mute" class="icon-button" aria-label="음소거"><svg><use href="#i-volume"/></svg></button><input id="volume" type="range" min="0" max="1" step=".01" value=".25" aria-label="볼륨"></div>
+      <button id="expand" class="icon-button" aria-label="뮤직 플레이어 열기" aria-expanded="false" aria-controls="player"><svg><use href="#i-up"/></svg></button>
+    </div></footer>
+  </div>
+  <svg id="iris" aria-hidden="true" hidden><defs id="iris-defs"></defs><g id="iris-blades"></g><g id="iris-edges"></g></svg>
+  </div>
+  <audio id="audio" preload="metadata"></audio><div id="status" class="sr-only" role="status"></div>
+</body>
+</html>

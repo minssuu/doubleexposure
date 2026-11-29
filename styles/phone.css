@@ -1,0 +1,355 @@
+/* ── 인물 핸드폰 ─────────────────────────────────────────────
+   .phone-screen 안쪽은 실제 아이폰 크기(390×844px) 기준 수치입니다. */
+.phone-overlay {position:absolute; inset:0; z-index:30; display:grid; place-items:center; isolation:isolate}
+.phone-backdrop {position:absolute; inset:0; background:#060a0fb8; -webkit-backdrop-filter:blur(14px) saturate(.8); backdrop-filter:blur(14px) saturate(.8)}
+.phone-close {
+  position:absolute; z-index:2; top:max(10px,2.4cqh); right:max(10px,3cqw); width:max(40px,9.5cqw); height:max(40px,9.5cqw);
+  color:#fff; display:grid; place-items:center; opacity:.85;
+  transition:scale var(--press-dur,.3s) var(--press,ease), opacity .2s;
+}
+.phone-close:hover,.phone-back:hover {opacity:1}
+.phone-back {
+  position:absolute; z-index:2; top:max(10px,2.4cqh); left:max(10px,3cqw); height:max(40px,9.5cqw); padding:0 max(14px,3.4cqw) 0 max(8px,2cqw);
+  color:#fff; display:flex; align-items:center; gap:2px; opacity:.85; text-shadow:0 1px 4px #0009;
+  font-size:clamp(.8rem,3.3cqw,2rem); font-weight:600; transition:scale var(--press-dur,.3s) var(--press,ease), opacity .2s;
+}
+.phone-back:active,.phone-lang:active {scale:.92}
+.phone-lang {
+  position:absolute; z-index:2; top:max(10px,2.4cqh); left:50%; translate:-50% 0; height:max(40px,9.5cqw); padding:0 3cqw;
+  color:#fff; display:flex; align-items:center; gap:1.2cqw; opacity:.85; text-shadow:0 1px 4px #0009;
+  font-size:clamp(.8rem,3.3cqw,2rem); font-weight:600; transition:scale var(--press-dur,.3s) var(--press,ease), opacity .2s;
+}
+.phone-lang:hover {opacity:1}
+.phone-lang svg {width:max(18px,4.8cqw); height:max(18px,4.8cqw); stroke-width:1.8; filter:drop-shadow(0 1px 4px #0009)}
+.phone-back svg {width:max(20px,5.2cqw); height:max(20px,5.2cqw); stroke-width:2; filter:drop-shadow(0 1px 4px #0009)}
+.phone-close:active {scale:.88}
+.phone-close svg {width:50%; height:50%; stroke-width:1.8; filter:drop-shadow(0 1px 4px #0009)}
+.phone-device {
+  position:relative; z-index:1; width:min(80cqw,40.6cqh); aspect-ratio:406/860; padding:1.95%;
+  border-radius:15.5% / 7.3%; background:linear-gradient(145deg,#3b3f45,#17191c 40%,#2b2e33);
+  box-shadow:0 0 0 1px #5d636b inset, 0 0 0 .55cqw #0a0b0d inset, 0 4cqh 10cqh #000a, 0 1cqh 3cqh #0008;
+}
+.btn-side {position:absolute; width:.7cqw; min-width:2px; background:#2a2d31; border-radius:2px}
+.btn-side.a {left:-.5cqw; top:17%; height:4%}
+.btn-side.b {left:-.5cqw; top:24%; height:7.5%}
+.btn-side.c {left:-.5cqw; top:33%; height:7.5%}
+.btn-side.d {right:-.5cqw; top:26%; height:11%}
+.phone-viewport {position:relative; width:100%; height:100%; overflow:hidden; border-radius:13.2% / 6.1%; background:#000; isolation:isolate}
+.phone-screen {
+  position:absolute; left:0; top:0; width:390px; height:844px; transform-origin:0 0; overflow:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;
+  color:#fff; font-size:17px; letter-spacing:-.01em; -webkit-font-smoothing:antialiased; user-select:none; -webkit-user-select:none;
+  --blue:#0a84ff;
+}
+.phone-screen :where(button) {font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:inherit; letter-spacing:inherit}
+.phone-screen svg {width:auto; height:auto; fill:currentColor; stroke:none; display:block}
+.phone-screen svg.ln, .phone-screen .ln {fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.phone-screen [hidden] {display:none !important}
+
+/* 배경화면 */
+.ph-wall {position:absolute; inset:-30px; background-size:cover; background-position:center; transition:filter .45s ease, scale .6s cubic-bezier(.2,.8,.2,1), opacity .45s ease}
+.wall-home {opacity:0}
+.phone-screen:is([data-stage="home"],[data-stage="app"]) .wall-home {opacity:1}
+.phone-screen:is([data-stage="home"],[data-stage="app"]) .wall-lock {opacity:0}
+.phone-screen[data-stage="code"] .wall-lock {filter:blur(22px) brightness(.62); scale:1.06}
+.phone-screen[data-stage="home"] .wall-home {filter:brightness(.9)}
+
+/* 상태 표시줄 + 다이내믹 아일랜드 + 홈 바 */
+.ph-status {position:absolute; z-index:40; left:0; right:0; top:0; height:54px; display:flex; align-items:center; justify-content:space-between; padding:6px 30px 0 52px; pointer-events:none; color:#fff; transition:color .3s}
+.phone-screen[data-bar="dark"] .ph-status {color:#000}
+.st-time {font-size:17px; font-weight:600; letter-spacing:-.02em; width:54px; text-align:center}
+.st-right {display:flex; align-items:center; gap:6px}
+.st-right svg:first-child {width:18px} .st-right svg:nth-child(2) {width:16px}
+.st-batt {position:relative; width:26px; height:12.5px; border:1.3px solid currentColor; border-radius:4px; opacity:.95; padding:1.5px}
+.st-batt:after {content:""; position:absolute; right:-4px; top:3.5px; width:2px; height:4.5px; border-radius:0 2px 2px 0; background:currentColor; opacity:.5}
+.st-batt i {display:block; height:100%; border-radius:2px; background:currentColor}
+.st-batt.low i {background:#ff453a}
+.ph-island {position:absolute; z-index:41; top:11px; left:50%; width:124px; height:36px; margin-left:-62px; border-radius:20px; background:#000; pointer-events:none}
+.ph-homebar {position:absolute; z-index:42; left:50%; bottom:0; width:200px; height:34px; margin-left:-100px; display:block}
+.ph-homebar:after {content:""; position:absolute; left:33px; right:33px; bottom:8px; height:5px; border-radius:3px; background:#fff; transition:background .3s}
+.phone-screen[data-bar="dark"] .ph-homebar:after {background:#000}
+.phone-screen:has(.ph-lock:not([hidden])) .ph-homebar {pointer-events:none}
+
+/* 잠금화면 */
+.ph-lock {position:absolute; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; touch-action:none; cursor:grab}
+.lk-top {margin-top:68px; text-align:center; text-shadow:0 1px 14px #0003}
+.lk-date {font-size:21px; font-weight:600; letter-spacing:-.01em; opacity:.92}
+.lk-time {font-size:104px; line-height:1; font-weight:700; letter-spacing:-.035em; margin-top:2px; font-feature-settings:"tnum" 0}
+.lk-notes {width:100%; padding:0 10px; margin-top:auto; margin-bottom:22px; display:grid; gap:8px}
+.lk-note {border-radius:22px; padding:12px 14px 13px; background:#ffffff38; -webkit-backdrop-filter:blur(22px) saturate(1.4); backdrop-filter:blur(22px) saturate(1.4); color:#fff}
+.nt-head {display:flex; align-items:center; gap:8px; font-size:13px; opacity:.85}
+.nt-app {flex:1; text-transform:uppercase; letter-spacing:.02em}
+.nt-title {display:block; font-size:15px; margin-top:6px; font-weight:600}
+.nt-text {margin:2px 0 0; font-size:15px; line-height:1.3; opacity:.95}
+.lk-bottom {width:100%; display:flex; align-items:center; justify-content:space-between; padding:0 46px 46px}
+.lk-btn {width:50px; height:50px; border-radius:50%; display:grid; place-items:center; background:#0000004a; -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px)}
+.lk-btn svg {width:24px; height:24px}
+.lk-hint {font-size:14px; font-weight:500; opacity:.85; animation:lk-pulse 2.6s ease-in-out infinite; padding:10px 4px}
+@keyframes lk-pulse {0%,100% {opacity:.9} 50% {opacity:.45}}
+
+/* 암호 */
+.ph-code {position:absolute; inset:0; z-index:12; display:flex; flex-direction:column; align-items:center; padding-top:120px}
+.cd-title {font-size:20px; font-weight:500}
+.cd-dots {display:flex; gap:24px; margin:22px 0 0}
+.cd-hint {height:70px; display:grid; place-items:center; font-size:15px; font-weight:500; letter-spacing:-.01em; color:#fff; opacity:0; text-shadow:0 1px 8px #000b, 0 0 2px #0008; pointer-events:none}
+.cd-dots i {width:13px; height:13px; border-radius:50%; border:1.4px solid #fff; transition:background .12s}
+.cd-dots i.on {background:#fff}
+.cd-pad {display:grid; grid-template-columns:repeat(3,78px); gap:16px 26px}
+.cd-key {width:78px; height:78px; border-radius:50%; display:grid; place-content:center; justify-items:center; background:#ffffff2e; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); transition:background .35s ease}
+.cd-key:active {background:#ffffffaa; transition:none}
+.cd-key b {font-size:36px; font-weight:400; line-height:1}
+.cd-key small {font-size:10px; font-weight:600; letter-spacing:.16em; margin-top:1px; min-height:12px}
+.cd-key.zero {padding-bottom:10px}
+.cd-foot {margin-top:auto; margin-bottom:46px; width:100%; display:flex; justify-content:space-between; padding:0 66px; font-size:17px}
+
+/* 홈화면 */
+.ph-home {position:absolute; inset:0; z-index:5; padding-top:70px; display:flex; flex-direction:column}
+.hm-grid {display:grid; grid-template-columns:repeat(4,64px); justify-content:space-between; row-gap:26px; padding:0 26px; grid-auto-rows:84px}
+.hm-widget {grid-column:1 / span 2; grid-row:1 / span 2; border-radius:24px; background:#fff; color:#111; padding:16px 16px 14px; display:flex; flex-direction:column; box-shadow:0 8px 24px #0003}
+.wd-day {font-size:13px; font-weight:700; color:#ff3b30; letter-spacing:.02em}
+.wd-num {font-size:44px; line-height:1.05; font-weight:400; letter-spacing:-.03em}
+.wd-num.custom {font-size:27px; font-weight:600; margin-top:4px}
+.wd-lines {margin-top:auto; display:grid; gap:2px; font-size:13px; color:#7a7a80}
+.wd-title {font-weight:600; color:#111}
+.hm-app {display:flex; flex-direction:column; align-items:center; gap:6px; width:64px}
+.hm-app .lb {font-size:12px; text-shadow:0 1px 3px #0006; white-space:nowrap; letter-spacing:-.02em}
+.hm-search {margin:auto auto 16px; display:flex; align-items:center; gap:6px; padding:7px 14px; border-radius:20px; font-size:13px; font-weight:600; background:#ffffff38; -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px)}
+.hm-search svg {width:13px; height:13px; stroke-width:2.4}
+.hm-dock {margin:0 12px 22px; height:94px; border-radius:34px; display:flex; align-items:center; justify-content:space-evenly; background:#ffffff40; -webkit-backdrop-filter:blur(26px) saturate(1.5); backdrop-filter:blur(26px) saturate(1.5)}
+.hm-dock .hm-app {width:auto}
+.hm-app:active .ic {filter:brightness(.7)}
+
+/* 앱 아이콘 (오리지널 그림) */
+.ic {position:relative; display:grid; place-items:center; width:64px; height:64px; border-radius:15px; overflow:visible; box-shadow:0 1px 2px #0002}
+.ic:before {content:""; position:absolute; inset:0; border-radius:inherit; background:inherit; z-index:-1}
+.ic svg {width:58%; height:58%}
+.ic.sm {width:20px; height:20px; border-radius:5px}
+.ic.sm .badge,.ic.sm .dots,.ic.sm .heart {display:none}
+.ic .badge {position:absolute; top:-7px; right:-7px; min-width:24px; height:24px; padding:0 7px; border-radius:12px; background:#ff3b30; color:#fff; font-size:14px; font-style:normal; font-weight:500; display:grid; place-items:center}
+.ic-phone,.ic-messages {background:linear-gradient(#6af386,#22c040); color:#fff}
+.ic-camera {background:linear-gradient(#e9eaec,#a7abb1); color:#2f3237}
+.ic-camera svg {width:62%}
+.ic-photos {background:#fff; overflow:hidden}
+.ic-photos .sun {position:absolute; width:16px; height:16px; border-radius:50%; background:#ffcc00; top:13px; right:13px}
+.ic-photos .hill {position:absolute; bottom:-14px; border-radius:50%}
+.ic-photos .hill.a {left:-10px; width:52px; height:36px; background:#34c759}
+.ic-photos .hill.b {right:-16px; width:56px; height:30px; background:#0a84ff}
+.ic-photos.sm .sun {width:5px; height:5px; top:4px; right:4px}
+.ic-kakao {background:#fae100; color:#3c1e1e}
+.ic-kakao svg {width:64%; height:64%; color:#fff}
+.ic-kakao .dots {position:absolute; display:flex; gap:4px; top:28px}
+.ic-kakao .dots b {width:5px; height:5px; border-radius:50%; background:#3c2a22}
+.ic-instagram {background:linear-gradient(45deg,#f9b840 0%,#ee3a64 45%,#a23cc0 75%,#5a5ce0 100%); color:#fff}
+.ic-instagram svg {width:60%; height:60%}
+.ic-instagram .heart {position:absolute; top:22px; width:20px; color:#e9457a}
+.ic-instagram .heart svg {width:100%; height:auto}
+.ic.sm svg {width:66%; height:66%}
+
+/* 앱 창 공통 */
+.ph-apps {position:absolute; inset:0; z-index:20; pointer-events:none}
+.app-win {position:absolute; inset:0; pointer-events:auto; background:#fff; color:#000; overflow:hidden; transform-origin:50% 50%}
+.app-stack {position:absolute; inset:0}
+.vw {position:absolute; inset:0; display:flex; flex-direction:column; background:inherit}
+.app-win .vw {background:#fff}
+.vw-scroll {flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+.vw-scroll::-webkit-scrollbar {display:none}
+.nav-bar {flex:none; height:100px; padding:54px 12px 0 6px; display:flex; align-items:center; gap:8px; position:relative}
+.nav-back {display:flex; align-items:center; gap:4px; height:44px; padding:0 8px; color:var(--blue); font-size:17px}
+.nav-back svg {width:12px; height:21px; stroke-width:2.6}
+.nav-title {flex:1; font-weight:600; font-size:17px; text-align:center; margin-right:44px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ki {width:28px; height:28px; display:grid; place-items:center; color:#8e8e93}
+.ki svg {width:24px; height:24px}
+.av {flex:none; display:grid; place-items:center; overflow:hidden; background-size:cover; background-position:center; color:#fff; font-weight:600}
+.pic {display:grid; place-items:center; width:180px; height:220px; border-radius:16px; background:#d6dbe1 center / cover; color:#8a929c}
+.pic svg {width:40px; height:40px}
+.pic.has-img {height:auto; aspect-ratio:3 / 4; background-color:#0000000d}
+.pic.has-img.wide {width:206px}
+.pic.has-img.tall {width:148px}
+.ig-story.has-img {width:96px !important; border-radius:14px; opacity:.92; margin:2px 0 4px}
+.ig-msg.me .ig-story {margin-left:auto}
+
+/* 카톡형 */
+.app-kakao .vw {background:#fff}
+.kk-head {flex:none; padding:62px 18px 10px 22px; display:flex; align-items:center; justify-content:space-between}
+.kk-head h1 {margin:0; font-size:22px; font-weight:700; letter-spacing:-.03em}
+.kk-tools {display:flex; gap:18px; color:#111}
+.kk-tools svg {width:24px; height:24px; stroke-width:1.7}
+.kk-row {display:flex; width:100%; align-items:center; gap:12px; padding:9px 18px 9px 20px; transition:background .2s}
+.kk-row:active {background:#f2f2f2}
+.av-kakao {width:50px; height:50px; border-radius:19px; background-color:#b6c6d6}
+.av-kakao svg {width:70%; height:70%; margin-top:8px}
+.av-kakao.group {background-color:#c9b8d6}
+.kk-row .mid {flex:1; min-width:0; display:grid; gap:4px}
+.kk-row b {font-size:15.5px; font-weight:600; display:flex; align-items:center; gap:5px; overflow:hidden; white-space:nowrap}
+.cnt {font-style:normal; font-weight:500; color:#a6a6a6; font-size:14px}
+.kk-row .prev {font-size:13.5px; color:#808080; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.kk-row .right {align-self:flex-start; display:grid; justify-items:end; gap:6px; padding-top:3px}
+.kk-row time {font-size:11.5px; color:#a3a3a3}
+.kk-row .badge {font-style:normal; min-width:20px; height:20px; padding:0 6px; border-radius:10px; background:#ff5f3e; color:#fff; font-size:12px; font-weight:600; display:grid; place-items:center}
+.kk-tabs {flex:none; height:82px; display:flex; justify-content:space-around; align-items:flex-start; padding-top:12px; border-top:1px solid #eee; color:#8d8d8d}
+.kk-tabs .tab svg {width:27px; height:27px}
+.kk-tabs .tab.on {color:#111}
+.kk-room {background:#b2c7da !important}
+.kk-rhead {background:#b2c7da; height:98px}
+.kk-rhead .nav-back {color:#111}
+.kk-rhead .nav-title {text-align:left; margin:0; display:flex; align-items:center; gap:6px; color:#111}
+.kk-rhead .cnt {color:#3c4b5a99}
+.kk-rhead .kk-tools {gap:16px; padding-right:6px}
+.kk-msgs {padding:6px 10px 14px; display:flex; flex-direction:column; gap:4px}
+.kk-date {display:flex; justify-content:center; margin:10px 0 8px}
+.kk-date span {font-size:12px; color:#fff; background:#00000024; border-radius:12px; padding:4px 12px}
+.kk-sys {display:flex; justify-content:center; margin:12px 0 6px}
+.kk-sys span {font-size:12px; color:#fff; background:#0000002e; border-radius:12px; padding:5px 12px; text-align:center}
+.kk-msg {display:flex; gap:8px; align-items:flex-start}
+.kk-msg.first {margin-top:6px}
+.kk-msg.me {justify-content:flex-end}
+.kk-side {width:40px; flex:none}
+.kk-side .av-kakao {width:40px; height:40px; border-radius:15px}
+.kk-col {display:grid; gap:5px; max-width:72%}
+.kk-msg.me .kk-col {justify-items:end}
+.kk-name {font-size:12.5px; color:#3c4b5a; padding-left:2px}
+.kk-line {display:flex; align-items:flex-end; gap:5px}
+.kk-msg.me .kk-line {flex-direction:row-reverse}
+.kk-bubble {background:#fff; color:#111; border-radius:15px; padding:8px 11px; font-size:15px; line-height:1.38; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere; position:relative}
+.kk-msg.me .kk-bubble {background:#fee500}
+.kk-msg.them.first .kk-bubble {border-top-left-radius:4px}
+.kk-msg.me.first .kk-bubble {border-top-right-radius:4px}
+.kk-meta {display:grid; justify-items:start; flex:none; gap:1px; font-size:10.5px; color:#5c6c7b; padding-bottom:1px}
+.kk-msg.me .kk-meta {justify-items:end}
+.kk-unread {font-style:normal; color:#f2c200; font-weight:700; font-size:11px}
+.kk-pic {width:170px; height:210px}
+.kk-input {flex:none; display:flex; align-items:center; gap:8px; padding:8px 10px 38px; background:#fff}
+.kk-field {flex:1; height:38px; border-radius:19px; background:#f3f3f3; color:#a5a5a5; font-size:15px; display:flex; align-items:center; padding:0 14px}
+
+/* 인스타 DM형 */
+.app-insta, .app-insta .vw {background:#000; color:#f5f5f5}
+.ig-head {flex:none; padding:58px 16px 6px 10px; display:flex; align-items:center; gap:8px}
+.ig-hback {width:32px; height:44px; display:grid; place-items:center; cursor:pointer}
+.ig-hback svg {width:12px; height:21px; stroke-width:2.4}
+.ig-user {flex:1; display:flex; align-items:center; gap:6px; font-size:21px; font-weight:700; letter-spacing:-.02em}
+.ig-user i svg {width:11px; height:8px; stroke-width:2.2}
+.ig-tools {display:flex; gap:20px}
+.ig-tools svg {width:26px; height:26px; stroke-width:1.8}
+.ig-search {margin:6px 16px 4px; height:38px; border-radius:12px; background:#262626; color:#a8a8a8; display:flex; align-items:center; gap:8px; padding:0 12px; font-size:16px}
+.ig-search svg {width:16px; height:16px; stroke-width:2.2}
+.ig-sub {display:flex; justify-content:space-between; padding:14px 16px 8px; font-size:16px}
+.ig-sub span {color:#a8a8a8; font-weight:600}
+.ig-row {display:flex; width:100%; align-items:center; gap:12px; padding:8px 16px}
+.ig-row:active {background:#121212}
+.av-insta {width:56px; height:56px; border-radius:50%; font-size:22px}
+.ig-row .mid {flex:1; min-width:0; display:grid; gap:2px}
+.ig-row b {font-size:15px; font-weight:500}
+.ig-row.unread b {font-weight:700}
+.ig-row .prev {font-size:14px; color:#a8a8a8; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ig-row.unread .prev {color:#f5f5f5; font-weight:600}
+.ig-row .dot {width:9px; height:9px; border-radius:50%; background:#3797f0}
+.ig-cam {color:#a8a8a8}
+.ig-cam svg {width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.6}
+.ig-cam svg circle {fill:none}
+.ig-thead {border-bottom:1px solid #262626; height:104px}
+.ig-thead .nav-back {color:#f5f5f5}
+.ig-who {flex:1; display:flex; align-items:center; gap:10px}
+.ig-who .av-insta {width:34px; height:34px; font-size:14px}
+.ig-who span {display:grid}
+.ig-who b {font-size:16px}
+.ig-who small {font-size:12px; color:#a8a8a8}
+.ig-thead .ig-tools {padding-right:8px; gap:22px}
+.ig-msgs {padding:8px 12px 12px; display:flex; flex-direction:column; gap:2px}
+.ig-date {text-align:center; font-size:12px; color:#a8a8a8; margin:16px 0 10px; font-weight:500}
+.ig-msg {display:flex; align-items:flex-end; gap:8px}
+.ig-msg.me {justify-content:flex-end}
+.ig-msg.end {margin-bottom:6px}
+.ig-side {width:28px; flex:none}
+.ig-side .av-insta {width:28px; height:28px; font-size:12px}
+.ig-bubble {max-width:72%; padding:9px 14px; font-size:15.5px; line-height:1.35; border-radius:22px; background:#262626; white-space:pre-wrap; overflow-wrap:anywhere}
+.ig-msg.me .ig-bubble {background:linear-gradient(180deg,#8e3cf0,#5b5cf6 55%,#3b72f6); background-attachment:fixed; color:#fff}
+.ig-msg.them:not(.end) .ig-bubble {border-bottom-left-radius:6px}
+.ig-msg.them:not(.first) .ig-bubble {border-top-left-radius:6px}
+.ig-msg.me:not(.end) .ig-bubble {border-bottom-right-radius:6px}
+.ig-msg.me:not(.first) .ig-bubble {border-top-right-radius:6px}
+.ig-pic {width:180px; height:240px; border-radius:20px; background-color:#262626}
+.ig-seen {align-self:flex-end; font-size:12px; color:#a8a8a8; margin:2px 4px 0}
+.ig-input {flex:none; margin:6px 12px 36px; height:46px; border-radius:23px; background:#262626; display:flex; align-items:center; gap:10px; padding:0 6px 0 5px}
+.ig-camb {width:36px; height:36px; border-radius:50%; background:#3797f0; display:grid; place-items:center; color:#fff}
+.ig-camb svg {width:22px; height:22px}
+.ig-field {flex:1; color:#a8a8a8; font-size:16px}
+.app-insta .ki {color:#f5f5f5}
+
+/* 메시지·전화·사진 (iOS 기본 앱) */
+.app-ios .vw {background:#fff}
+.ios-top {flex:none; height:98px; padding:54px 16px 0; display:flex; align-items:center; justify-content:space-between; color:var(--blue)}
+.ios-link {font-size:17px; min-width:40px}
+.ios-link svg {width:24px; height:24px; stroke-width:1.9}
+.ios-link.spacer {visibility:hidden}
+.ios-large {margin:0; padding:0 16px 8px; font-size:34px; font-weight:700; letter-spacing:-.02em}
+.ios-search {margin:0 16px 10px; height:36px; border-radius:10px; background:#7676801f; color:#8e8e93; display:flex; align-items:center; gap:6px; padding:0 8px; font-size:17px}
+.ios-search svg {width:16px; height:16px; stroke-width:2.2}
+.ios-row {display:flex; width:100%; align-items:center; gap:12px; padding:0 16px 0 8px; position:relative; transition:background .2s}
+.ios-row:active {background:#e5e5ea}
+.ios-row .mid {flex:1; min-width:0; display:grid; gap:2px; padding:10px 0; border-bottom:.5px solid #c6c6c8}
+.msg-row .dot {width:10px; height:10px; border-radius:50%; flex:none; background:transparent}
+.msg-row.unread .dot {background:var(--blue)}
+.av-ios {width:44px; height:44px; border-radius:50%; background:linear-gradient(#a5abb8,#858a96); font-size:18px}
+.av-ios svg {width:72%; height:72%; margin-top:8px}
+.msg-row .r1 {display:flex; align-items:center; gap:6px}
+.msg-row .r1 b {flex:1; font-size:17px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.msg-row time {font-size:15px; color:#8e8e93}
+.msg-row .chev svg {width:7px; height:12px; color:#c4c4c7; stroke-width:2}
+.msg-row .prev {font-size:15px; color:#8e8e93; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; padding-right:10px}
+.ios-thead {height:128px; padding-top:54px; align-items:flex-start; background:#f6f6f6ee; border-bottom:.5px solid #d8d8d8}
+.ios-who {position:absolute; left:50%; top:52px; translate:-50% 0; display:grid; justify-items:center; gap:4px}
+.ios-who .av-ios {width:50px; height:50px}
+.ios-who small {font-size:12px; color:#111}
+.ios-msgs {padding:10px 14px; display:flex; flex-direction:column; gap:2px}
+.ios-date {text-align:center; font-size:12px; color:#8e8e93; margin:12px 0 8px; font-weight:500}
+.ios-msg {display:flex}
+.ios-msg.me {justify-content:flex-end}
+.ios-msg.end {margin-bottom:8px}
+.ios-bubble {max-width:72%; padding:7px 13px; font-size:17px; line-height:1.3; border-radius:19px; background:#e9e9eb; color:#000; white-space:pre-wrap; overflow-wrap:anywhere}
+.ios-msg.me .ios-bubble {background:var(--blue); color:#fff}
+.ios-pic {width:190px; height:240px}
+.ios-receipt {align-self:flex-end; font-size:11.5px; color:#8e8e93; margin:-4px 4px 6px; font-weight:500}
+.ios-input {flex:none; display:flex; align-items:center; gap:8px; padding:8px 12px 38px}
+.ios-plus {width:34px; height:34px; border-radius:50%; background:#e9e9eb; color:#7d7d82; display:grid; place-items:center}
+.ios-plus svg {width:18px; height:18px; stroke-width:2.2}
+.ios-field {flex:1; height:36px; border:1px solid #d1d1d6; border-radius:18px; color:#b0b0b5; display:flex; align-items:center; padding:0 14px; font-size:17px}
+.ios-seg {display:flex; background:#7676801f; border-radius:9px; padding:2px; color:#000}
+.ios-seg button {font-size:13px; font-weight:600; padding:5px 16px; border-radius:7px; transition:background .25s, box-shadow .25s}
+.ios-seg button.on {background:#fff; box-shadow:0 2px 6px #0002}
+.call-row {padding-left:16px; gap:8px}
+.call-kind {width:16px; color:#8e8e93; flex:none}
+.call-kind svg {width:14px; stroke-width:2}
+.call-row .mid {border:0; padding:9px 0}
+.call-row:not(:last-child):after {content:""; position:absolute; left:40px; right:0; bottom:0; border-bottom:.5px solid #c6c6c8}
+.call-row b {font-size:17px; font-weight:600}
+.call-row.missed b {color:#ff3b30}
+.call-row .prev {font-size:14px; color:#8e8e93}
+.call-row time {font-size:15px; color:#8e8e93}
+.call-info {color:var(--blue)}
+.call-info svg {width:22px; height:22px; stroke-width:1.6}
+.ios-tabs {flex:none; height:84px; display:flex; justify-content:space-around; align-items:flex-start; padding-top:7px; border-top:.5px solid #d1d1d6; background:#f9f9f9ee; color:#999}
+.ios-tabs .tab {display:grid; justify-items:center; gap:2px; width:72px}
+.ios-tabs .tab svg {width:27px; height:27px}
+.ios-tabs .tab small {font-size:10px; font-weight:500}
+.ios-tabs .tab.on {color:var(--blue)}
+.photos .vw-scroll {padding-top:54px}
+.ph-head {display:flex; align-items:flex-end; justify-content:space-between; padding-right:16px}
+.ios-pill {font-size:15px; font-weight:600; color:var(--blue); background:#7676801f; border-radius:14px; padding:4px 12px; margin-bottom:12px}
+.ph-grid {display:grid; grid-template-columns:repeat(3,1fr); gap:2px}
+.ph-cell {aspect-ratio:1; display:block; overflow:hidden; background:#eee}
+.ph-fill {display:block; width:100%; height:100%; background-size:cover; background-position:center}
+.ph-cell:active .ph-fill {filter:brightness(.8)}
+.ph-count {text-align:center; font-size:15px; font-weight:600; color:#000; margin:18px 0 26px}
+.ph-empty {grid-column:1 / -1; text-align:center; color:#8e8e93; padding:80px 0}
+.ph-viewer {background:#000 !important; color:#fff}
+.pv-stage {position:absolute; inset:0; display:grid; place-items:center; touch-action:pan-y}
+.pv-img {width:390px; height:520px; background-size:contain !important; background-repeat:no-repeat !important; background-position:center}
+.pv-bar {position:absolute; left:0; right:0; top:0; background:#000000a6; transition:opacity .25s}
+.pv-bar .nav-back {color:#fff}
+.pv-bar .nav-title {color:#fff; font-size:15px; margin-right:0}
+.pv-save {display:flex; align-items:center; gap:4px; height:44px; padding:0 10px; color:var(--blue); font-size:16px; font-weight:500; text-decoration:none}
+.pv-save svg {width:22px; height:22px; stroke-width:2}
+.ph-viewer.bare .pv-bar {opacity:0; pointer-events:none}
+
+/* 프로필 사진은 칸 크기에 맞춰 가운데를 채웁니다 */
+.phone-screen .av.img {background-size:cover; background-position:center; background-repeat:no-repeat}

@@ -1,0 +1,1072 @@
+"use strict";
+/* 인물 핸드폰: 잠금화면 → (암호) → 홈화면 → 앱.
+   화면은 실제 아이폰 크기(390×844)로 그린 뒤 기기 크기에 맞춰 통째로 줄입니다. */
+function createPhone({frame, motion, play, reduced, onRequestClose}) {
+  const W = 390, H = 844;
+  const data = window.PHONES || {};
+  const unlocked = new Set();
+  const T = {
+    ko: {swipe:"위로 쓸어올려서 열기", enter:"암호 입력", emergency:"비상", cancel:"취소", del:"삭제", search:"검색",
+      phone:"전화", messages:"메시지", camera:"카메라", photos:"사진", recents:"최근 기록", all:"전체", missed:"부재중",
+      fav:"즐겨찾기", contacts:"연락처", keypad:"키패드", voicemail:"음성 사서함", library:"보관함", foryou:"추천 항목",
+      albums:"앨범", read:"읽음", delivered:"전송됨", chats:"채팅", friends:"친구", openchat:"오픈채팅", shopping:"쇼핑",
+      more:"더보기", input:"메시지 입력", imsg:"iMessage", select:"선택", edit:"편집", photo:"사진", close:"휴대폰 내려놓기",
+      home:"홈으로", back:"뒤로", photoCount:n => "사진 " + n + "장", noPhotos:"사진 없음", requests:"요청", note:"메모",
+      seen:"읽음", today:"오늘", active:"활동 중", dial:"통화", unlocking:"잠금 해제됨", hint:"힌트"},
+    en: {swipe:"Swipe up to open", enter:"Enter Passcode", emergency:"Emergency", cancel:"Cancel", del:"Delete", search:"Search",
+      phone:"Phone", messages:"Messages", camera:"Camera", photos:"Photos", recents:"Recents", all:"All", missed:"Missed",
+      fav:"Favorites", contacts:"Contacts", keypad:"Keypad", voicemail:"Voicemail", library:"Library", foryou:"For You",
+      albums:"Albums", read:"Read", delivered:"Delivered", chats:"Chats", friends:"Friends", openchat:"Open Chat", shopping:"Shopping",
+      more:"More", input:"Message...", imsg:"iMessage", select:"Select", edit:"Edit", photo:"Photo", close:"Put the phone down",
+      home:"Home", back:"Back", photoCount:n => n + " Photos", noPhotos:"No Photos", requests:"Requests", note:"Note",
+      seen:"Seen", today:"Today", active:"Active now", dial:"Call", unlocking:"Unlocked", hint:"Hint"}
+  };
+  const ns = "http://www.w3.org/2000/svg";
+  const ICON = {
+    signal:'<svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>',
+    wifi:'<svg viewBox="0 0 16 12"><path d="M8 11.6 5.6 9.2a3.4 3.4 0 0 1 4.8 0z"/><path d="M3.4 7a6.5 6.5 0 0 1 9.2 0l-1.3 1.3a4.6 4.6 0 0 0-6.6 0z"/><path d="M1.1 4.7a9.8 9.8 0 0 1 13.8 0l-1.3 1.3a8 8 0 0 0-11.2 0z"/></svg>',
+    back:'<svg viewBox="0 0 12 20" class="ln"><path d="M10 2 2 10l8 8"/></svg>',
+    search:'<svg viewBox="0 0 20 20" class="ln"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg>',
+    plusChat:'<svg viewBox="0 0 22 22" class="ln"><path d="M11 3C6 3 2 6.2 2 10.2c0 2.5 1.6 4.7 4 6l-.8 3.3 3.8-2.4c.6.1 1.3.2 2 .2 5 0 9-3.2 9-7.1S16 3 11 3z"/><path d="M11 7v6M8 10h6"/></svg>',
+    gear:'<svg viewBox="0 0 22 22" class="ln"><circle cx="11" cy="11" r="3"/><path d="M11 2v3m0 12v3M2 11h3m12 0h3M4.6 4.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/></svg>',
+    menu:'<svg viewBox="0 0 22 22" class="ln"><path d="M3 6h16M3 11h16M3 16h16"/></svg>',
+    person:'<svg viewBox="0 0 40 40"><circle cx="20" cy="15" r="7.5" fill="#fff"/><path d="M5 38c1.5-8 7.6-12.5 15-12.5S33.5 30 35 38z" fill="#fff"/></svg>',
+    info:'<svg viewBox="0 0 22 22" class="ln"><circle cx="11" cy="11" r="9"/><path d="M11 10v6"/><circle cx="11" cy="6.6" r=".6" fill="currentColor"/></svg>',
+    outCall:'<svg viewBox="0 0 16 16"><path d="M5 11 12 4M7 4h5v5" class="ln"/></svg>',
+    phone:'<svg viewBox="0 0 24 24"><path d="M6.6 2.8c.6-.4 1.4-.2 1.8.4l2 3.1c.3.6.2 1.3-.2 1.7l-1.4 1.3c.9 2 2.5 3.7 4.5 4.6l1.3-1.4c.5-.5 1.2-.6 1.7-.2l3.1 2c.6.4.8 1.2.4 1.8l-1.1 1.9c-.5.8-1.4 1.2-2.3 1C9.8 17.6 6.2 14 4.8 7.4c-.2-.9.2-1.8 1-2.3z"/></svg>',
+    bubble:'<svg viewBox="0 0 24 24"><path d="M12 3.5c-5 0-9 3.2-9 7.3 0 2.4 1.4 4.5 3.6 5.8-.2 1.3-.9 2.6-1.9 3.6 2-.1 3.8-.9 5.1-2 .7.1 1.4.2 2.2.2 5 0 9-3.3 9-7.4S17 3.5 12 3.5z"/></svg>',
+    cam:'<svg viewBox="0 0 24 24"><path d="M4 7.5h3.2l1.6-2.2h6.4l1.6 2.2H20a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5z"/><circle cx="12" cy="13.2" r="3.8" fill="#3a3d42"/><circle cx="12" cy="13.2" r="2.4" fill="#5b6470"/></svg>',
+    flash:'<svg viewBox="0 0 24 24" class="ln"><path d="M9 3h6l-1 6h3l-6 12 1-8H9z"/></svg>',
+    tabFriends:'<svg viewBox="0 0 24 24" class="ln"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.4 4-7 8-7s7.2 2.6 8 7"/></svg>',
+    tabChat:'<svg viewBox="0 0 24 24"><path d="M12 3.5c-5 0-9 3.2-9 7.3 0 2.4 1.4 4.5 3.6 5.8l-.8 3.4 3.7-2.2c.8.2 1.6.3 2.5.3 5 0 9-3.3 9-7.4S17 3.5 12 3.5z"/></svg>',
+    tabOpen:'<svg viewBox="0 0 24 24" class="ln"><path d="M12 4c-5 0-8.5 3-8.5 6.8 0 2.2 1.3 4.2 3.4 5.4L6.2 20l3.6-2.1c.7.1 1.4.2 2.2.2 5 0 8.5-3 8.5-6.9S17 4 12 4z"/><circle cx="8.5" cy="11" r=".6"/><circle cx="12" cy="11" r=".6"/><circle cx="15.5" cy="11" r=".6"/></svg>',
+    tabShop:'<svg viewBox="0 0 24 24" class="ln"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>',
+    tabMore:'<svg viewBox="0 0 24 24" class="ln"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></svg>',
+    heart:'<svg viewBox="0 0 24 24" class="ln"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>',
+    video:'<svg viewBox="0 0 24 24" class="ln"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5-3v9l-5-3"/></svg>',
+    callLn:'<svg viewBox="0 0 24 24" class="ln"><path d="M6.6 2.8c.6-.4 1.4-.2 1.8.4l2 3.1c.3.6.2 1.3-.2 1.7l-1.4 1.3c.9 2 2.5 3.7 4.5 4.6l1.3-1.4c.5-.5 1.2-.6 1.7-.2l3.1 2c.6.4.8 1.2.4 1.8l-1.1 1.9c-.5.8-1.4 1.2-2.3 1C9.8 17.6 6.2 14 4.8 7.4c-.2-.9.2-1.8 1-2.3z"/></svg>',
+    compose:'<svg viewBox="0 0 24 24" class="ln"><path d="M14 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m11 13 9-9"/></svg>',
+    chevD:'<svg viewBox="0 0 12 8" class="ln"><path d="m1 1.5 5 5 5-5"/></svg>',
+    chevR:'<svg viewBox="0 0 8 14" class="ln"><path d="m1.5 1.5 5 5.5-5 5.5"/></svg>',
+    plus:'<svg viewBox="0 0 22 22" class="ln"><path d="M11 4v14M4 11h14"/></svg>',
+    smile:'<svg viewBox="0 0 22 22" class="ln"><circle cx="11" cy="11" r="8.5"/><path d="M7.5 13c1.8 2.2 5.2 2.2 7 0"/><circle cx="8.3" cy="9" r=".5"/><circle cx="13.7" cy="9" r=".5"/></svg>',
+    hash:'<svg viewBox="0 0 22 22" class="ln"><path d="M8.5 3 7 19M15 3l-1.5 16M4 8h15M3 14h15"/></svg>',
+    mic:'<svg viewBox="0 0 22 22" class="ln"><rect x="8" y="3" width="6" height="11" rx="3"/><path d="M5 11a6 6 0 0 0 12 0M11 17v3"/></svg>',
+    image:'<svg viewBox="0 0 22 22" class="ln"><rect x="3" y="4" width="16" height="14" rx="3"/><circle cx="8" cy="9" r="1.6"/><path d="m4 16 5-5 4 4 2-2 4 4"/></svg>',
+    send:'<svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="10"/><path d="M11 15.5V7m-3.5 3.5L11 7l3.5 3.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    star:'<svg viewBox="0 0 24 24" class="ln"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg>',
+    clock:'<svg viewBox="0 0 24 24" class="ln"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>',
+    people:'<svg viewBox="0 0 24 24" class="ln"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.8-4 3.8-6.3 7.5-6.3s6.7 2.3 7.5 6.3"/></svg>',
+    grid:'<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="1.8"/><circle cx="12" cy="6" r="1.8"/><circle cx="18" cy="6" r="1.8"/><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/><circle cx="6" cy="18" r="1.8"/><circle cx="12" cy="18" r="1.8"/><circle cx="18" cy="18" r="1.8"/></svg>',
+    tape:'<svg viewBox="0 0 24 24" class="ln"><circle cx="7" cy="12" r="3.5"/><circle cx="17" cy="12" r="3.5"/><path d="M7 15.5h10"/></svg>',
+    photoLib:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>',
+    heartFill:'<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>',
+    albums:'<svg viewBox="0 0 24 24" class="ln"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M7 4h10"/></svg>'
+  };
+
+  // ── 작은 도우미 ──
+  function h(tag, cls, html) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (html !== undefined) node.innerHTML = html;
+    return node;
+  }
+  function t(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  const svg = name => ICON[name] || "";
+  function hashHue(text) { let n = 0; for (const c of text) n = (n * 31 + c.codePointAt(0)) % 360; return n; }
+
+  function parseScript(src, chatName) {
+    const items = [];
+    let last = null;
+    for (const raw of String(src || "").split("\n")) {
+      const line = raw.trim();
+      if (!line) continue;
+      if (line.startsWith("---")) { items.push({type:"date", text:line.replace(/^-+/,"").trim()}); last = null; continue; }
+      if (line.startsWith("+")) { if (last) last.text += "\n" + line.slice(1).trim(); continue; }
+      if (line.startsWith("=")) { items.push({type:"sys", text:line.slice(1).trim()}); last = null; continue; }
+      const mark = line[0];
+      if (mark !== ">" && mark !== "<") continue;
+      let rest = line.slice(1).trim();
+      let sender = mark === ">" ? "" : chatName;
+      const tag = rest.match(/^\[([^\]]+)\]\s*/);
+      if (tag && mark === "<" && !/^\[(사진|photo|story|스토리)\]/i.test(rest)) { sender = tag[1]; rest = rest.slice(tag[0].length); }
+      let time = "", text = rest;
+      const bar = rest.indexOf("|");
+      if (bar >= 0) { time = rest.slice(0, bar).trim(); text = rest.slice(bar + 1).trim(); }
+      const msg = {type:"msg", mine:mark === ">", sender, time, text};
+      const pic = text.match(/^\[(사진|photo|story|스토리)\]\s*(.*)$/i);
+      if (pic) { msg.image = pic[2].trim() || true; msg.text = ""; msg.story = /story|스토리/i.test(pic[1]); }
+      items.push(msg);
+      last = msg;
+    }
+    return items;
+  }
+  function lastMessage(items) { for (let i = items.length - 1; i >= 0; i--) if (items[i].type === "msg") return items[i]; return null; }
+
+  // ── 시계 ──
+  function clockParts() {
+    const now = new Date();
+    const hh = now.getHours() % 12 || 12;
+    const time = conf.time || (hh + ":" + String(now.getMinutes()).padStart(2, "0"));
+    let date = pick(conf,"date");
+    if (!date) {
+      date = lang === "en"
+        ? now.toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric"})
+        : (now.getMonth() + 1) + "월 " + now.getDate() + "일 " + "일월화수목금토"[now.getDay()] + "요일";
+    }
+    return {time, date, day:now.getDate(), weekday: lang === "en"
+      ? now.toLocaleDateString("en-US", {weekday:"long"}).toUpperCase()
+      : "일월화수목금토"[now.getDay()] + "요일"};
+  }
+
+  // ── 상태 ──
+  let overlay = null, device = null, screen = null, viewport = null;
+  let conf = null, L = T.ko, phoneId = "", state = "closed", openApp = null;
+  // 화면 언어. translatable인 폰은 '번역' 버튼으로 영어 ↔ 한국어를 바꿉니다.
+  let lang = "ko";
+  const pick = (obj, key) => (lang === "ko" && obj?.[key + "Ko"] !== undefined) ? obj[key + "Ko"] : obj?.[key];
+  const photoTitle = p => (lang === "en" && p.titleEn) ? p.titleEn : (p.title || p.date || "");
+  let scale = 1, clockTimer = 0, resizeObs = null, lastFocus = null;
+
+  function fit() {
+    if (!viewport || !screen) return;
+    scale = viewport.clientWidth / W;
+    screen.style.transform = "scale(" + scale + ")";
+  }
+  function screenRect(node) {
+    const r = node.getBoundingClientRect(), s = screen.getBoundingClientRect();
+    return {x:(r.left - s.left) / scale, y:(r.top - s.top) / scale, w:r.width / scale, h:r.height / scale};
+  }
+  function setBar(tone) { screen.dataset.bar = tone; }
+  // 단계마다 배경이 바뀝니다: 잠금·암호는 잠금화면 배경, 홈·앱은 홈화면 배경.
+  function setStage(stage) { screen.dataset.stage = stage; }
+
+  // ── 상단 상태 표시줄 ──
+  function buildStatus() {
+    const bar = h("div","ph-status");
+    const time = t("span","st-time");
+    const right = h("span","st-right", svg("signal") + svg("wifi"));
+    const battery = h("span","st-batt");
+    const level = Math.max(5, Math.min(100, conf.battery ?? 80));
+    battery.innerHTML = '<i style="width:' + level + '%"></i>';
+    if (level <= 20) battery.classList.add("low");
+    right.append(battery);
+    bar.append(time, right);
+    return bar;
+  }
+  function tick() {
+    if (!screen) return;
+    const c = clockParts();
+    screen.querySelectorAll(".st-time,.lk-time").forEach(n => { n.textContent = c.time; });
+    const date = screen.querySelector(".lk-date");
+    if (date) date.textContent = c.date;
+  }
+
+  // ── 잠금화면 ──
+  function appMeta(key) {
+    const m = conf.messenger || {};
+    if (key === "messenger") return {name:m.name || "Chat", icon:"ic-" + (m.type || "kakao"), glyph:"bubble"};
+    if (key === "phone") return {name:L.phone, icon:"ic-phone", glyph:"phone"};
+    if (key === "messages") return {name:L.messages, icon:"ic-messages", glyph:"bubble"};
+    if (key === "photos") return {name:L.photos, icon:"ic-photos", glyph:""};
+    if (key === "camera") return {name:L.camera, icon:"ic-camera", glyph:"cam"};
+    return {name:key, icon:"", glyph:""};
+  }
+  function appIcon(key, small) {
+    const meta = appMeta(key);
+    const icon = h("span","ic " + meta.icon + (small ? " sm" : ""));
+    if (key === "photos") icon.innerHTML = '<i class="sun"></i><i class="hill a"></i><i class="hill b"></i>';
+    else icon.innerHTML = svg(meta.glyph);
+    if (key === "messenger" && conf.messenger?.type === "kakao") icon.innerHTML = svg("bubble") + '<i class="dots"><b></b><b></b><b></b></i>';
+    if (key === "messenger" && conf.messenger?.type === "instagram") icon.innerHTML = svg("bubble") + '<i class="heart">' + svg("heartFill") + "</i>";
+    return icon;
+  }
+  function buildLock() {
+    const lock = h("div","ph-lock");
+    const top = h("div","lk-top");
+    top.append(t("div","lk-date"), t("div","lk-time"));
+    const notes = h("div","lk-notes");
+    for (const n of conf.notifications || []) {
+      const card = h("div","lk-note");
+      const head = h("div","nt-head");
+      head.append(appIcon(n.app === "phone" ? "phone" : n.app === "messages" ? "messages" : "messenger", true), t("span","nt-app",appMeta(n.app === "phone" ? "phone" : n.app === "messages" ? "messages" : "messenger").name), t("span","nt-time",pick(n,"time") || ""));
+      card.append(head, t("b","nt-title",pick(n,"title") || ""), t("p","nt-text",pick(n,"text") || ""));
+      notes.append(card);
+    }
+    const bottom = h("div","lk-bottom");
+    bottom.append(h("span","lk-btn",svg("flash")), t("button","lk-hint",L.swipe), h("span","lk-btn",svg("cam")));
+    lock.append(top, notes, bottom);
+    return lock;
+  }
+
+  // ── 암호 ──
+  let code = "";
+  function buildCode() {
+    const view = h("div","ph-code");
+    view.hidden = true;
+    const dots = h("div","cd-dots");
+    for (let i = 0; i < 4; i++) dots.append(t("i"));
+    const pad = h("div","cd-pad");
+    const letters = ["","ABC","DEF","GHI","JKL","MNO","PQRS","TUV","WXYZ"];
+    for (let n = 1; n <= 9; n++) {
+      const key = h("button","cd-key");
+      key.dataset.digit = String(n);
+      key.append(t("b","",String(n)), t("small","",letters[n - 1]));
+      pad.append(key);
+    }
+    const zero = h("button","cd-key zero");
+    zero.dataset.digit = "0";
+    zero.append(t("b","","0"));
+    pad.append(t("span"), zero, t("span"));
+    const foot = h("div","cd-foot");
+    // 암호 힌트: 누르면 몇 초 동안 흐릿하게 떴다가 사라집니다.
+    const hintText = conf.passcodeHint || "";
+    foot.append(t("button","cd-emergency", hintText ? L.hint : L.emergency), t("button","cd-cancel",L.cancel));
+    const hint = t("div","cd-hint",hintText);
+    hint.setAttribute("aria-live","polite");
+    view.append(t("div","cd-title",L.enter), dots, hint, pad, foot);
+    view.addEventListener("click", event => {
+      const key = event.target.closest("[data-digit]");
+      if (key) { press(key.dataset.digit); return; }
+      if (event.target.closest(".cd-cancel")) { if (code) { code = code.slice(0, -1); paintDots(); } else relock(); }
+      if (event.target.closest(".cd-emergency") && hintText) {
+        hint.getAnimations().forEach(a => a.cancel());
+        hint.animate([{opacity:0, filter:"blur(4px)"},{opacity:.78, filter:"blur(0)", offset:.12},{opacity:.78, filter:"blur(0)", offset:.8},{opacity:0, filter:"blur(3px)"}], {duration:4000, easing:"ease-in-out"});
+      }
+    });
+    return view;
+  }
+  function paintDots() {
+    screen.querySelectorAll(".cd-dots i").forEach((dot, n) => dot.classList.toggle("on", n < code.length));
+    const cancel = screen.querySelector(".cd-cancel");
+    if (cancel) cancel.textContent = code ? L.del : L.cancel;
+  }
+  function press(digit) {
+    if (state !== "code" || code.length >= 4) return;
+    code += digit;
+    paintDots();
+    if (code.length < 4) return;
+    if (code === String(conf.passcode)) {
+      unlocked.add(phoneId);
+      setTimeout(() => goHome("code"), 140);
+    } else {
+      navigator.vibrate?.([40, 40, 40]);
+      const dots = screen.querySelector(".cd-dots");
+      const shake = dots.animate([{translate:"0 0"},{translate:"-22px 0"},{translate:"18px 0"},{translate:"-12px 0"},{translate:"7px 0"},{translate:"0 0"}], {duration:420, easing:"ease-out"});
+      shake.finished.then(() => { code = ""; paintDots(); }).catch(() => {});
+    }
+  }
+
+  // ── 홈화면 ──
+  function unreadOf(list) { return (list || []).reduce((sum, c) => sum + (c.unread || 0), 0); }
+  function buildHome() {
+    const home = h("div","ph-home");
+    const grid = h("div","hm-grid");
+    const c = clockParts();
+    const widget = h("div","hm-widget");
+    // widget.top / widget.big을 주면 그 글자로, 없으면 오늘 요일·날짜로
+    const wg = conf.widget || {};
+    const big = pick(wg,"big");
+    widget.append(t("b","wd-day",pick(wg,"top") || c.weekday), t("strong","wd-num" + (big && /\D/.test(big) ? " custom" : ""),big || String(c.day)));
+    const lines = h("div","wd-lines");
+    lines.append(t("span","wd-title",pick(wg,"title") || L.today));
+    for (const line of pick(wg,"lines") || []) lines.append(t("span","",line));
+    widget.append(lines);
+    grid.append(widget);
+    const badges = {
+      messenger: unreadOf(conf.messenger?.chats),
+      messages: unreadOf(conf.messages?.threads),
+      phone: (conf.calls || []).filter(c => c.kind === "missed").reduce((s, c) => s + (c.count || 1), 0)
+    };
+    const makeApp = (key, label = true) => {
+      const button = h("button","hm-app");
+      button.dataset.app = key;
+      button.setAttribute("aria-label", appMeta(key).name);
+      const icon = appIcon(key);
+      if (badges[key]) icon.append(t("em","badge", badges[key] > 99 ? "99+" : String(badges[key])));
+      button.append(icon);
+      if (label) button.append(t("span","lb",appMeta(key).name));
+      return button;
+    };
+    grid.append(makeApp("messenger"), makeApp("photos"));
+    const pill = h("div","hm-search", svg("search"));
+    pill.append(t("span","",L.search));
+    const dock = h("div","hm-dock");
+    dock.append(makeApp("phone", false), makeApp("messages", false), makeApp("camera", false));
+    home.append(grid, pill, dock);
+    home.addEventListener("click", event => {
+      const app = event.target.closest("[data-app]");
+      if (!app || state !== "home") return;
+      const off = app.dataset.app === "camera" || (conf.disabledApps || []).includes(app.dataset.app);
+      if (off) { play(app.querySelector(".ic"), [{scale:.86}], motion.press); return; }
+      launch(app.dataset.app, app.querySelector(".ic"));
+    });
+    return home;
+  }
+
+  // ── 화면 단계 전환 ──
+  function showLock(animate) {
+    state = "lock";
+    setBar("light");
+    const lock = screen.querySelector(".ph-lock"), home = screen.querySelector(".ph-home");
+    lock.hidden = false; lock.style.translate = ""; lock.style.opacity = "";
+    home.hidden = true;
+    screen.querySelector(".ph-code").hidden = true;
+    setStage("lock");
+    if (animate) play(lock, [{opacity:0, scale:1.06}], motion.soft);
+  }
+  function relock() {
+    state = "lock";
+    code = ""; paintDots();
+    const lock = screen.querySelector(".ph-lock"), codeView = screen.querySelector(".ph-code");
+    play(codeView, [{opacity:1},{opacity:0}], motion.soft, {fill:"forwards"})?.finished.then(() => { codeView.hidden = true; codeView.getAnimations().forEach(a => a.cancel()); }).catch(() => {});
+    if (reduced.matches) codeView.hidden = true;
+    lock.hidden = false;
+    play(lock, [{translate:"0 " + (-H) + "px", opacity:0},{translate:"0 0", opacity:1}], motion.ui);
+    lock.style.translate = ""; lock.style.opacity = "";
+    setStage("lock");
+  }
+  function unlockFrom(dy) {
+    const lock = screen.querySelector(".ph-lock");
+    const from = [{translate:"0 " + dy + "px", opacity:Math.max(0, 1 + dy / (H * .6))}];
+    lock.style.translate = ""; lock.style.opacity = "";
+    const gone = play(lock, [...from, {translate:"0 " + (-H) + "px", opacity:0}], motion.ui, {fill:"forwards"});
+    const finish = () => { lock.hidden = true; lock.getAnimations().forEach(a => a.cancel()); };
+    if (gone) gone.finished.then(finish).catch(() => {}); else finish();
+    if (conf.passcode && !unlocked.has(phoneId)) {
+      state = "code";
+      code = ""; paintDots();
+      const codeView = screen.querySelector(".ph-code");
+      codeView.hidden = false;
+      setStage("code");
+      play(codeView, [{opacity:0, scale:1.08}], motion.ui);
+    } else goHome("lock");
+  }
+  function goHome(from) {
+    state = "home";
+    setBar("light");
+    const home = screen.querySelector(".ph-home");
+    home.hidden = false;
+    setStage("home");
+    if (from === "code") {
+      const codeView = screen.querySelector(".ph-code");
+      play(codeView, [{opacity:1, scale:1},{opacity:0, scale:.92}], motion.ui, {fill:"forwards"})?.finished
+        .then(() => { codeView.hidden = true; codeView.getAnimations().forEach(a => a.cancel()); }).catch(() => {});
+      if (reduced.matches) codeView.hidden = true;
+    }
+    [...home.querySelectorAll(".hm-widget,.hm-app,.hm-search,.hm-dock")].forEach((node, n) =>
+      play(node, [{opacity:0, scale:1.35}], motion.ui, {delay: Math.min(n, 6) * 18, fill:"backwards"}));
+  }
+
+  // 잠금화면 쓸어올리기
+  function bindLockGesture(lock) {
+    let start = null, samples = [];
+    lock.addEventListener("pointerdown", event => {
+      if (state !== "lock") return;
+      start = {y:event.clientY, time:performance.now(), target:event.target};
+      samples = [{y:event.clientY, time:start.time}];
+      lock.setPointerCapture(event.pointerId);
+      lock.getAnimations().forEach(a => a.cancel());
+    });
+    lock.addEventListener("pointermove", event => {
+      if (!start) return;
+      const dy = Math.min(0, (event.clientY - start.y) / scale);
+      lock.style.translate = "0 " + dy + "px";
+      lock.style.opacity = String(Math.max(0, 1 + dy / (H * .6)));
+      samples.push({y:event.clientY, time:performance.now()});
+      if (samples.length > 6) samples.shift();
+    });
+    const end = event => {
+      if (!start) return;
+      const dy = Math.min(0, (event.clientY - start.y) / scale);
+      const first = samples[0], now = performance.now();
+      const velocity = (event.clientY - first.y) / scale / Math.max(1, now - first.time);
+      const moved = Math.abs(event.clientY - start.y) > 6;
+      const onHint = start.target.closest?.(".lk-hint");
+      start = null;
+      if (!moved) {
+        if (onHint) { unlockFrom(0); return; }
+        lock.style.translate = ""; lock.style.opacity = "";
+        play(lock, [{translate:"0 0"},{translate:"0 -34px", offset:.35},{translate:"0 0"}], {duration:620, easing:"cubic-bezier(.3,.7,.3,1)"});
+        return;
+      }
+      if (dy < -H * .14 || velocity < -.45) { unlockFrom(dy); return; }
+      lock.style.translate = ""; lock.style.opacity = "";
+      play(lock, [{translate:"0 " + dy + "px", opacity:1 + dy / (H * .6)},{translate:"0 0", opacity:1}], motion.ui);
+    };
+    lock.addEventListener("pointerup", end);
+    lock.addEventListener("pointercancel", end);
+  }
+
+  // ── 앱 실행/닫기 ──
+  function launch(key, iconNode, instant = false) {
+    const builder = {messenger:buildMessenger, messages:buildMessages, phone:buildPhoneApp, photos:buildPhotos}[key];
+    if (!builder) return;
+    const win = h("div","app-win");
+    win.dataset.app = key;
+    const stack = h("div","app-stack");
+    win.append(stack);
+    win.stack = [];
+    win.pushView = (view, animate = true, token = null) => { view.token = token; pushView(win, view, animate); };
+    win.popView = () => popView(win);
+    builder(win);
+    screen.querySelector(".ph-apps").append(win);
+    openApp = {key, win, icon:iconNode};
+    state = "app";
+    updateBar();
+    const home = screen.querySelector(".ph-home");
+    if (instant) { home.style.opacity = "0"; return win; }
+    const r = screenRect(iconNode);
+    const sx = r.w / W;
+    const cx = r.x + r.w / 2 - W / 2, cy = r.y + r.h / 2 - H / 2;
+    const crop = (H - W) / 2;
+    play(win, [
+      {transform:"translate(" + cx + "px," + cy + "px) scale(" + sx + ")", clipPath:"inset(" + crop + "px 0 " + crop + "px 0 round " + (W * .23) + "px)"},
+      {transform:"none", clipPath:"inset(0 0 0 0 round 48px)"}
+    ], motion.zoom);
+    play(win, [{opacity:0},{opacity:1}], {duration:150, easing:"ease-out"});
+    play(home, [{scale:1, opacity:1},{scale:1.08, opacity:0}], motion.zoom, {fill:"forwards"});
+    if (reduced.matches) home.style.opacity = "0";
+    return win;
+  }
+  function closeApp() {
+    if (!openApp) return;
+    const {win, icon} = openApp;
+    openApp = null;
+    state = "home";
+    setBar("light");
+    const home = screen.querySelector(".ph-home");
+    home.getAnimations().forEach(a => a.cancel());
+    home.style.opacity = "";
+    const r = screenRect(icon);
+    const sx = r.w / W, cx = r.x + r.w / 2 - W / 2, cy = r.y + r.h / 2 - H / 2, crop = (H - W) / 2;
+    const shrink = play(win, [
+      {transform:"none", clipPath:"inset(0 0 0 0 round 48px)"},
+      {transform:"translate(" + cx + "px," + cy + "px) scale(" + sx + ")", clipPath:"inset(" + crop + "px 0 " + crop + "px 0 round " + (W * .23) + "px)"}
+    ], motion.zoom, {fill:"forwards"});
+    play(win, [{opacity:1},{opacity:0}], {duration:170, easing:"ease-in"}, {delay:motion.zoom.duration * .28, fill:"forwards"});
+    play(home, [{scale:1.08, opacity:0},{scale:1, opacity:1}], motion.zoom);
+    if (shrink) shrink.finished.then(() => win.remove()).catch(() => win.remove()); else win.remove();
+  }
+  function pushView(win, view, animate) {
+    const stack = win.querySelector(".app-stack");
+    const prev = win.stack.at(-1);
+    win.stack.push(view);
+    stack.append(view);
+    updateBar();
+    if (!animate || !prev) return;
+    play(view, [{translate:"100% 0"},{translate:"0 0"}], motion.ui);
+    play(prev, [{translate:"0 0", filter:"brightness(1)"},{translate:"-30% 0", filter:"brightness(.75)"}], motion.ui, {fill:"forwards"})
+      ?.finished.then(() => { if (win.stack.includes(prev)) prev.hidden = true; prev.getAnimations().forEach(a => a.cancel()); }).catch(() => {});
+    if (reduced.matches) prev.hidden = true;
+  }
+  function popView(win) {
+    if (win.stack.length < 2) return false;
+    const view = win.stack.pop(), prev = win.stack.at(-1);
+    prev.hidden = false;
+    updateBar();
+    const out = play(view, [{translate:"0 0"},{translate:"100% 0"}], motion.ui, {fill:"forwards"});
+    play(prev, [{translate:"-30% 0", filter:"brightness(.75)"},{translate:"0 0", filter:"brightness(1)"}], motion.ui);
+    if (out) out.finished.then(() => view.remove()).catch(() => view.remove()); else view.remove();
+    return true;
+  }
+  function updateBar() {
+    if (!openApp && state !== "app") return;
+    const win = screen.querySelector(".app-win:last-child");
+    const view = win?.stack?.at(-1);
+    setBar(view?.dataset.bar || "dark");
+  }
+  function navBar(win, title, opts = {}) {
+    const bar = h("div","nav-bar " + (opts.cls || ""));
+    const back = h("button","nav-back", svg("back"));
+    back.setAttribute("aria-label", L.back);
+    if (opts.backText) back.append(t("span","",opts.backText));
+    back.addEventListener("click", () => win.popView());
+    bar.append(back);
+    if (title !== undefined) bar.append(t("b","nav-title",title));
+    return bar;
+  }
+
+  // ── 아바타 ──
+  function avatar(chat, style) {
+    const el = h("span","av av-" + style);
+    const photo = chat.avatar || conf.messenger?.profiles?.[chat.name];
+    if (photo) chat = {...chat, avatar:photo};
+    if (chat.avatar) { el.style.backgroundImage = "url(" + JSON.stringify(new URL(chat.avatar, document.baseURI).href) + ")"; el.classList.add("img"); return el; }
+    if (style === "kakao") { el.innerHTML = svg("person"); if (chat.members) el.classList.add("group"); return el; }
+    const hue = hashHue(chat.name || "?");
+    if (style === "insta") el.style.background = "linear-gradient(135deg,hsl(" + hue + " 60% 62%),hsl(" + ((hue + 50) % 360) + " 55% 42%))";
+    const letter = (chat.name || "?").replace(/^\([^)]*\)\s*/,"").trim()[0] || "?";
+    if (style === "ios" && /[가-힣]/.test(letter)) el.innerHTML = svg("person");
+    else el.textContent = letter.toUpperCase();
+    return el;
+  }
+  function photoBox(src, cls = "") {
+    const box = h("span","pic " + cls);
+    if (typeof src === "string") {
+      const href = new URL(src, document.baseURI).href;
+      box.style.backgroundImage = "url(" + JSON.stringify(href) + ")";
+      box.classList.add("has-img");
+      // 실제 사진 비율대로 말풍선 크기를 맞춥니다.
+      const probe = new Image();
+      probe.onload = () => { box.style.aspectRatio = probe.naturalWidth + " / " + probe.naturalHeight; box.classList.add(probe.naturalWidth >= probe.naturalHeight ? "wide" : "tall"); };
+      probe.src = href;
+    } else box.innerHTML = svg("image");
+    return box;
+  }
+
+  // ── 메신저 (카톡형 / 인스타 DM형) ──
+  function buildMessenger(win) {
+    const m = conf.messenger || {chats:[]};
+    win.classList.add(m.type === "instagram" ? "app-insta" : "app-kakao");
+    const chats = [...(m.chats || [])].map(c => ({...c, name:pick(c,"name"), listTime:pick(c,"listTime"), items:parseScript(pick(c,"script"), pick(c,"name"))}))
+      .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    win.chats = chats;
+    win.pushView(m.type === "instagram" ? instaInbox(win, chats) : kakaoList(win, chats, m), false);
+  }
+  function kakaoList(win, chats) {
+    const view = h("div","vw kk-list");
+    view.dataset.bar = "dark";
+    const head = h("div","kk-head");
+    head.append(t("h1","",L.chats), h("span","kk-tools", svg("search") + svg("plusChat") + svg("gear")));
+    const scroll = h("div","vw-scroll");
+    for (const chat of chats) {
+      const last = lastMessage(chat.items);
+      const row = h("button","kk-row");
+      const mid = h("span","mid");
+      const name = t("b","",chat.name);
+      if (chat.members) name.append(t("i","cnt",String(chat.members)));
+      mid.append(name, t("span","prev", last ? (last.image ? L.photo : last.text.split("\n")[0]) : ""));
+      const right = h("span","right");
+      right.append(t("time","",chat.listTime || last?.time || ""));
+      if (chat.unread) right.append(t("em","badge",chat.unread > 300 ? "300+" : String(chat.unread)));
+      row.append(avatar(chat,"kakao"), mid, right);
+      row.addEventListener("click", () => win.pushView(kakaoRoom(win, chat), true, {chat:chats.indexOf(chat)}));
+      scroll.append(row);
+    }
+    const tabs = h("nav","kk-tabs");
+    [["tabFriends",L.friends],["tabChat",L.chats],["tabOpen",L.openchat],["tabShop",L.shopping],["tabMore",L.more]].forEach(([icon, label], n) => {
+      const tab = h("span","tab" + (n === 1 ? " on" : ""), svg(icon));
+      tab.setAttribute("aria-label", label);
+      tabs.append(tab);
+    });
+    view.append(head, scroll, tabs);
+    return view;
+  }
+  function groupRuns(items) {
+    // 같은 사람이 같은 분에 연달아 보낸 말은 한 묶음: 이름·프로필은 첫 줄, 시간은 마지막 줄에만.
+    const out = items.map(i => ({...i}));
+    for (let i = 0; i < out.length; i++) {
+      const cur = out[i];
+      if (cur.type !== "msg") continue;
+      const prev = out[i - 1], next = out[i + 1];
+      const same = (a, b) => a && b && a.type === "msg" && b.type === "msg" && a.mine === b.mine && a.sender === b.sender;
+      cur.first = !same(prev, cur);
+      cur.lastInRun = !same(cur, next) || (next.time && next.time !== cur.time);
+      cur.groupEnd = !same(cur, next);
+    }
+    return out;
+  }
+  function kakaoRoom(win, chat) {
+    const view = h("div","vw kk-room");
+    view.dataset.bar = "dark";
+    const bar = navBar(win, undefined, {cls:"kk-rhead"});
+    const title = t("b","nav-title",chat.name);
+    if (chat.members) title.append(t("i","cnt",String(chat.members)));
+    bar.append(title, h("span","kk-tools", svg("search") + svg("menu")));
+    const body = h("div","vw-scroll kk-msgs");
+    const items = groupRuns(chat.items);
+    const lastTheirs = items.map(i => i.type === "msg" && !i.mine).lastIndexOf(true);
+    items.forEach((item, idx) => {
+      if (item.type === "date") { body.append(h("div","kk-date", "<span>" + escapeHTML(item.text) + "</span>")); return; }
+      if (item.type === "sys") { body.append(h("div","kk-sys", "<span>" + escapeHTML(item.text) + "</span>")); return; }
+      const row = h("div","kk-msg " + (item.mine ? "me" : "them") + (item.first ? " first" : ""));
+      if (!item.mine) {
+        const side = h("span","kk-side");
+        if (item.first) side.append(avatar({name:item.sender, avatar:item.sender === chat.name ? chat.avatar : null},"kakao"));
+        row.append(side);
+      }
+      const col = h("div","kk-col");
+      if (!item.mine && item.first) col.append(t("span","kk-name",item.sender));
+      const line = h("div","kk-line");
+      const bubble = item.image ? photoBox(item.image,"kk-pic") : t("div","kk-bubble",item.text);
+      const meta = h("span","kk-meta");
+      if (item.mine && chat.seen === false && idx > lastTheirs) meta.append(t("em","kk-unread","1"));
+      if (item.lastInRun && item.time) meta.append(t("time","",item.time));
+      line.append(bubble, meta);
+      col.append(line);
+      row.append(col);
+      body.append(row);
+    });
+    const input = h("div","kk-input");
+    input.append(h("span","ki",svg("plus")), t("span","kk-field",L.input), h("span","ki",svg("smile")), h("span","ki",svg("hash")));
+    view.append(bar, body, input);
+    requestAnimationFrame(() => { body.scrollTop = body.scrollHeight; });
+    return view;
+  }
+  function instaInbox(win, chats) {
+    const view = h("div","vw ig-inbox");
+    view.dataset.bar = "light";
+    const head = h("div","ig-head");
+    const user = h("b","ig-user");
+    user.append(t("span","",conf.handle || conf.owner || ""), h("i","",svg("chevD")));
+    head.append(h("span","ig-hback",svg("back")), user, h("span","ig-tools", svg("compose")));
+    const search = h("div","ig-search", svg("search"));
+    search.append(t("span","",L.search));
+    const sub = h("div","ig-sub");
+    sub.append(t("b","",L.messages), t("span","",L.requests));
+    const scroll = h("div","vw-scroll");
+    for (const chat of chats) {
+      const last = lastMessage(chat.items);
+      const row = h("button","ig-row" + (chat.unread ? " unread" : ""));
+      const mid = h("span","mid");
+      mid.append(t("b","",chat.name));
+      const text = last ? (last.image ? L.photo : last.text.split("\n")[0]) : "";
+      const you = lang === "en" ? "You: " : "나: ";
+      const preview = last?.mine ? (chat.seen === false ? you + text : L.seen) : text;
+      const when = chat.listTime || last?.time || "";
+      mid.append(t("span","prev",preview + (when ? " · " + when : "")));
+      row.append(avatar(chat,"insta"), mid);
+      if (chat.unread) row.append(t("i","dot"));
+      row.append(h("span","ig-cam",svg("cam")));
+      row.addEventListener("click", () => win.pushView(instaThread(win, chat), true, {chat:chats.indexOf(chat)}));
+      scroll.append(row);
+    }
+    head.querySelector(".ig-hback").addEventListener("click", () => closeApp());
+    view.append(head, search, sub, scroll);
+    return view;
+  }
+  function instaThread(win, chat) {
+    const view = h("div","vw ig-thread");
+    view.dataset.bar = "light";
+    const bar = navBar(win, undefined, {cls:"ig-thead"});
+    const who = h("span","ig-who");
+    const label = h("span","");
+    label.append(t("b","",chat.name), t("small","",chat.handle || L.active));
+    who.append(avatar(chat,"insta"), label);
+    bar.append(who, h("span","ig-tools", svg("callLn") + svg("video")));
+    const body = h("div","vw-scroll ig-msgs");
+    const items = groupRuns(chat.items);
+    const lastMine = items.map(i => i.type === "msg" && i.mine).lastIndexOf(true);
+    items.forEach((item, idx) => {
+      if (item.type === "date" || item.type === "sys") { body.append(t("div","ig-date",item.text)); return; }
+      const row = h("div","ig-msg " + (item.mine ? "me" : "them") + (item.first ? " first" : "") + (item.groupEnd ? " end" : ""));
+      if (!item.mine) {
+        const side = h("span","ig-side");
+        if (item.groupEnd) side.append(avatar(chat,"insta"));
+        row.append(side);
+      }
+      row.append(item.image ? photoBox(item.image, item.story ? "ig-story" : "ig-pic") : t("div","ig-bubble",item.text));
+      body.append(row);
+      if (item.mine && idx === lastMine && chat.seen !== false) body.append(t("div","ig-seen",L.seen));
+    });
+    const input = h("div","ig-input");
+    input.append(h("span","ig-camb",svg("cam")), t("span","ig-field",L.input), h("span","ki",svg("mic")), h("span","ki",svg("image")));
+    view.append(bar, body, input);
+    requestAnimationFrame(() => { body.scrollTop = body.scrollHeight; });
+    return view;
+  }
+
+  // ── 메시지 ──
+  function buildMessages(win) {
+    win.classList.add("app-ios");
+    const threads = (conf.messages?.threads || []).map(c => ({...c, name:pick(c,"name"), listTime:pick(c,"listTime"), items:parseScript(pick(c,"script"), pick(c,"name"))}));
+    win.threads = threads;
+    const view = h("div","vw ios-list");
+    view.dataset.bar = "dark";
+    const top = h("div","ios-top");
+    top.append(t("span","ios-link",L.edit), h("span","ios-link",svg("compose")));
+    const scroll = h("div","vw-scroll");
+    scroll.append(t("h1","ios-large",L.messages));
+    const search = h("div","ios-search", svg("search"));
+    search.append(t("span","",L.search));
+    scroll.append(search);
+    for (const chat of threads) {
+      const last = lastMessage(chat.items);
+      const row = h("button","ios-row msg-row" + (chat.unread ? " unread" : ""));
+      row.append(t("i","dot"), avatar(chat,"ios"));
+      const mid = h("span","mid");
+      const top2 = h("span","r1");
+      top2.append(t("b","",chat.name), t("time","",chat.listTime || last?.time || ""), h("i","chev",svg("chevR")));
+      mid.append(top2, t("span","prev", last ? (last.image ? L.photo : last.text) : ""));
+      row.append(mid);
+      row.addEventListener("click", () => win.pushView(iosThread(win, chat), true, {thread:threads.indexOf(chat)}));
+      scroll.append(row);
+    }
+    view.append(top, scroll);
+    win.pushView(view, false);
+  }
+  function iosThread(win, chat) {
+    const view = h("div","vw ios-thread");
+    view.dataset.bar = "dark";
+    const bar = navBar(win, undefined, {cls:"ios-thead"});
+    const who = h("span","ios-who");
+    const name = t("small","",chat.name);
+    who.append(avatar(chat,"ios"), name);
+    bar.append(who);
+    const body = h("div","vw-scroll ios-msgs");
+    const items = groupRuns(chat.items);
+    const lastMine = items.map(i => i.type === "msg" && i.mine).lastIndexOf(true);
+    items.forEach((item, idx) => {
+      if (item.type === "date" || item.type === "sys") { body.append(t("div","ios-date",item.text)); return; }
+      const row = h("div","ios-msg " + (item.mine ? "me" : "them") + (item.groupEnd ? " end" : ""));
+      row.append(item.image ? photoBox(item.image,"ios-pic") : t("div","ios-bubble",item.text));
+      body.append(row);
+      if (item.mine && idx === lastMine) body.append(t("div","ios-receipt", chat.seen === false ? L.delivered : L.read + (item.time ? " " + item.time : "")));
+    });
+    const input = h("div","ios-input");
+    input.append(h("span","ios-plus",svg("plus")), t("span","ios-field",L.imsg), h("span","ki",svg("mic")));
+    view.append(bar, body, input);
+    requestAnimationFrame(() => { body.scrollTop = body.scrollHeight; });
+    return view;
+  }
+
+  // ── 전화 (통화기록) ──
+  function buildPhoneApp(win) {
+    win.classList.add("app-ios");
+    const calls = conf.calls || [];
+    const view = h("div","vw ios-list calls");
+    view.dataset.bar = "dark";
+    const top = h("div","ios-top");
+    const seg = h("div","ios-seg");
+    const all = t("button","on",L.all), missed = t("button","",L.missed);
+    seg.append(all, missed);
+    top.append(t("span","ios-link",L.edit), seg, t("span","ios-link spacer",""));
+    const scroll = h("div","vw-scroll");
+    scroll.append(t("h1","ios-large",L.recents));
+    const list = h("div","call-list");
+    const render = onlyMissed => {
+      list.replaceChildren(...calls.filter(c => !onlyMissed || c.kind === "missed").map(c => {
+        const row = h("div","ios-row call-row " + c.kind);
+        row.append(h("span","call-kind", c.kind === "out" ? svg("outCall") : ""));
+        const mid = h("span","mid");
+        mid.append(t("b","", c.name + (c.count > 1 ? " (" + c.count + ")" : "")), t("span","prev",c.label || ""));
+        row.append(mid, t("time","",c.time || ""), h("span","call-info",svg("info")));
+        return row;
+      }));
+    };
+    render(false);
+    seg.addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      all.classList.toggle("on", button === all);
+      missed.classList.toggle("on", button === missed);
+      render(button === missed);
+      play(list, [{opacity:.3}], motion.soft);
+    });
+    scroll.append(list);
+    const tabs = h("nav","ios-tabs");
+    [["star",L.fav],["clock",L.recents],["people",L.contacts],["grid",L.keypad],["tape",L.voicemail]].forEach(([icon, label], n) => {
+      const tab = h("span","tab" + (n === 1 ? " on" : ""), svg(icon));
+      tab.append(t("small","",label));
+      tabs.append(tab);
+    });
+    view.append(top, scroll, tabs);
+    win.pushView(view, false);
+  }
+
+  // ── 사진 ──
+  function buildPhotos(win) {
+    win.classList.add("app-ios","app-photos");
+    const photos = conf.photos || [];
+    win.photos = photos;
+    const view = h("div","vw ios-list photos");
+    view.dataset.bar = "dark";
+    const scroll = h("div","vw-scroll");
+    const head = h("div","ph-head");
+    head.append(t("h1","ios-large",L.library), t("span","ios-pill",L.select));
+    scroll.append(head);
+    const grid = h("div","ph-grid");
+    if (!photos.length) grid.append(t("p","ph-empty",L.noPhotos));
+    photos.forEach((p, n) => {
+      const cell = h("button","ph-cell");
+      cell.setAttribute("aria-label", photoTitle(p) || L.photo);
+      cell.append(photoFill(p, true));
+      cell.addEventListener("click", () => openViewer(win, photos, n, cell));
+      grid.append(cell);
+    });
+    scroll.append(grid, t("p","ph-count",L.photoCount(photos.length)));
+    const tabs = h("nav","ios-tabs");
+    [["photoLib",L.library],["heart",L.foryou],["albums",L.albums],["search",L.search]].forEach(([icon, label], n) => {
+      const tab = h("span","tab" + (n === 0 ? " on" : ""), svg(icon));
+      tab.append(t("small","",label));
+      tabs.append(tab);
+    });
+    view.append(scroll, tabs);
+    win.pushView(view, false);
+    requestAnimationFrame(() => { scroll.scrollTop = scroll.scrollHeight; });
+  }
+  function photoFill(p, small) {
+    const fill = h("span","ph-fill");
+    const path = small ? (p.thumb || p.src) : p.src;
+    if (path) fill.style.backgroundImage = "url(" + JSON.stringify(new URL(path, document.baseURI).href) + ")";
+    else if (p.tone) fill.style.background = "radial-gradient(120% 90% at 30% 20%," + p.tone[0] + ",transparent 70%),linear-gradient(160deg," + p.tone[0] + "," + (p.tone[1] || "#111") + ")";
+    return fill;
+  }
+  function openViewer(win, photos, index, cell) {
+    const view = h("div","vw ph-viewer");
+    view.dataset.bar = "light";
+    const bar = navBar(win, "", {cls:"pv-bar"});
+    const title = bar.querySelector(".nav-title");
+    // 사진 저장(다운로드) 버튼
+    const save = h("a","pv-save",'<svg viewBox="0 0 24 24" class="ln"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5"/><path d="M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>');
+    save.append(t("span","",lang === "en" ? "Save" : "저장"));
+    bar.append(save);
+    const stage = h("div","pv-stage");
+    let current = index;
+    const show = n => {
+      current = (n + photos.length) % photos.length;
+      const fill = photoFill(photos[current]);
+      fill.classList.add("pv-img");
+      stage.replaceChildren(fill);
+      const p = photos[current];
+      title.textContent = photoTitle(p);
+      if (view.token) view.token.photo = current;
+      const file = p.download || p.src;
+      save.hidden = !file;
+      if (file) {
+        save.href = new URL(file, document.baseURI).href;
+        save.setAttribute("download", p.file || file.split("/").pop());
+        save.setAttribute("aria-label", (lang === "en" ? "Save " : "저장: ") + photoTitle(p));
+      }
+      return fill;
+    };
+    show(index);
+    view.append(stage, bar);
+    // 좌우로 밀어 넘기기, 화면 누르면 메뉴 숨김
+    let startX = null;
+    stage.addEventListener("pointerdown", e => { startX = e.clientX; });
+    stage.addEventListener("pointerup", e => {
+      if (startX === null) return;
+      const dx = (e.clientX - startX) / scale;
+      startX = null;
+      if (Math.abs(dx) < 8) { view.classList.toggle("bare"); return; }
+      if (Math.abs(dx) > 40 && photos.length > 1) {
+        const dir = dx < 0 ? 1 : -1;
+        const fill = show(current + dir);
+        play(fill, [{translate:(dir * 60) + "% 0", opacity:.2}], motion.ui);
+      }
+    });
+    win.pushView(view, false, {photo:index});
+    if (!cell) return;
+    const r = screenRect(cell);
+    const img = stage.firstChild;
+    play(img, [{transform:"translate(" + (r.x + r.w / 2 - W / 2) + "px," + (r.y + r.h / 2 - H / 2) + "px) scale(" + (r.w / W) + ")"}, {transform:"none"}], motion.zoom);
+    play(view, [{backgroundColor:"rgba(0,0,0,0)"},{backgroundColor:"rgba(0,0,0,1)"}], motion.soft);
+    view.stepPhoto = dir => { const fill = show(current + dir); play(fill, [{translate:(dir * 60) + "% 0", opacity:.2}], motion.ui); };
+  }
+
+  function escapeHTML(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]); }
+
+  // ── 열기/닫기 ──
+  // 바깥 '뒤로' 버튼: 사진 → 목록 → 앱 첫 화면 → 홈화면 → 폰 내려놓기 순서로 한 단계씩.
+  function goBack() {
+    if (!screen) return;
+    if (state === "app" && openApp) { if (!openApp.win.popView()) closeApp(); return; }
+    if (state === "code") { relock(); return; }
+    onRequestClose();
+  }
+  function homeBar() {
+    if (state === "app" && openApp) {
+      if (openApp.win.stack.length > 1 && openApp.win.stack.at(-1).classList.contains("ph-viewer")) { openApp.win.popView(); return; }
+      closeApp();
+      return;
+    }
+    if (state === "code") { relock(); return; }
+    const bar = screen.querySelector(".ph-homebar");
+    play(bar, [{translate:"0 -6px"}], motion.press);
+  }
+  function build(id) {
+    conf = data[id];
+    lang = conf.locale === "en" ? "en" : "ko";
+    L = T[lang];
+    phoneId = id;
+    overlay = h("div","phone-overlay");
+    overlay.setAttribute("role","dialog");
+    overlay.setAttribute("aria-modal","true");
+    overlay.setAttribute("aria-label", conf.owner + (lang === "en" ? "'s phone" : "의 휴대폰"));
+    const backdrop = h("div","phone-backdrop");
+    const close = h("button","phone-close",'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>');
+    close.setAttribute("aria-label", L.close);
+    const backBtn = h("button","phone-back",'<svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg>');
+    backBtn.append(t("span"));
+    backBtn.addEventListener("click", goBack);
+    device = h("div","phone-device");
+    viewport = h("div","phone-viewport");
+    screen = h("div","phone-screen");
+    viewport.append(screen);
+    device.append(viewport, h("i","btn-side a"), h("i","btn-side b"), h("i","btn-side c"), h("i","btn-side d"));
+    overlay.append(backdrop, device, backBtn, close);
+    if (conf.translatable) {
+      // 번역 버튼: 영어 화면 ↔ 한국어 화면
+      const langBtn = h("button","phone-lang",'<svg viewBox="0 0 24 24"><path d="M3.5 5.5h9M8 3.5v2m3 0c-.6 4.4-3.3 7.6-7 9.5m2.3-6.3c1 2.3 2.8 4.1 5 5.2"/><path d="m12.5 20.5 4-10 4 10m-6.6-3.4h5.2"/></svg>');
+      langBtn.append(t("span"));
+      langBtn.addEventListener("click", toggleLang);
+      overlay.append(langBtn);
+    }
+    backdrop.addEventListener("click", () => onRequestClose());
+    close.addEventListener("click", () => onRequestClose());
+    frame.append(overlay);
+    populate();
+    fit();
+    resizeObs = new ResizeObserver(fit);
+    resizeObs.observe(viewport);
+    clockTimer = setInterval(tick, 15000);
+    showLock(false);
+  }
+  // 화면 속 내용 전체를 현재 언어로 다시 그립니다.
+  function populate() {
+    L = T[lang];
+    screen.lang = lang;
+    screen.replaceChildren();
+    const paint = (node, path) => {
+      if (path) { node.style.backgroundImage = "url(" + JSON.stringify(new URL(path, document.baseURI).href) + ")"; return; }
+      const [a, b, c] = conf.wallpaperTone || ["#222","#555","#333"];
+      node.style.background = "radial-gradient(90% 55% at 85% 12%," + b + ",transparent 70%),radial-gradient(80% 50% at 10% 85%," + c + ",transparent 70%)," + a;
+    };
+    const lockWall = h("div","ph-wall wall-lock"), homeWall = h("div","ph-wall wall-home");
+    paint(lockWall, conf.lockWallpaper || conf.wallpaper);
+    paint(homeWall, conf.wallpaper);
+    const apps = h("div","ph-apps");
+    const homebar = h("button","ph-homebar");
+    homebar.setAttribute("aria-label", L.home);
+    homebar.addEventListener("click", homeBar);
+    // 홈 바를 위로 쓸어 올려도 홈으로 갑니다.
+    let barStart = null;
+    homebar.addEventListener("pointerdown", e => { barStart = e.clientY; });
+    homebar.addEventListener("pointerup", e => { if (barStart !== null && barStart - e.clientY > 14) { e.preventDefault(); homeBar(); homebar.dataset.swiped = "1"; } barStart = null; });
+    homebar.addEventListener("click", e => { if (homebar.dataset.swiped) { delete homebar.dataset.swiped; e.stopImmediatePropagation(); } }, true);
+    const lock = buildLock();
+    screen.append(homeWall, lockWall, buildHome(), lock, buildCode(), apps, buildStatus(), h("div","ph-island"), homebar);
+    bindLockGesture(lock);
+    lock.querySelector(".lk-hint").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); unlockFrom(0); } });
+    const back = overlay.querySelector(".phone-back");
+    back.querySelector("span").textContent = lang === "en" ? "Back" : "뒤로";
+    back.setAttribute("aria-label", lang === "en" ? "Back" : "뒤로가기");
+    const langBtn = overlay.querySelector(".phone-lang");
+    if (langBtn) {
+      langBtn.querySelector("span").textContent = lang === "en" ? "번역" : "원문";
+      langBtn.setAttribute("aria-label", lang === "en" ? "한국어로 번역해서 보기" : "영어 원문으로 보기");
+      langBtn.setAttribute("aria-pressed", String(lang !== (conf.locale === "en" ? "en" : "ko")));
+    }
+    tick();
+  }
+  // 지금 보고 있는 화면(잠금/홈/앱·대화방·사진)을 기억했다가 언어를 바꾼 뒤 그대로 되살립니다.
+  function snapshot() {
+    const top = openApp?.win.stack.at(-1);
+    const scroller = top?.querySelector(".vw-scroll");
+    return {
+      state, app:openApp?.key || "",
+      tokens: openApp ? openApp.win.stack.slice(1).map(v => ({...v.token})) : [],
+      scroll: scroller && scroller.scrollHeight > scroller.clientHeight ? scroller.scrollTop / (scroller.scrollHeight - scroller.clientHeight) : null
+    };
+  }
+  function restore(snap) {
+    openApp = null;
+    showLock(false);
+    if (snap.state === "lock") return;
+    const lock = screen.querySelector(".ph-lock");
+    lock.hidden = true;
+    if (snap.state === "code") {
+      state = "code";
+      code = ""; paintDots();
+      screen.querySelector(".ph-code").hidden = false;
+      setStage("code");
+      return;
+    }
+    state = "home";
+    screen.querySelector(".ph-home").hidden = false;
+    setStage("home");
+    setBar("light");
+    if (snap.state !== "app" || !snap.app) return;
+    const icon = screen.querySelector('.hm-app[data-app="' + snap.app + '"] .ic');
+    const win = launch(snap.app, icon, true);
+    if (!win) return;
+    for (const token of snap.tokens) {
+      if (token.chat !== undefined && win.chats?.[token.chat]) {
+        const chat = win.chats[token.chat];
+        win.pushView(conf.messenger?.type === "instagram" ? instaThread(win, chat) : kakaoRoom(win, chat), false, token);
+      } else if (token.thread !== undefined && win.threads?.[token.thread]) {
+        win.pushView(iosThread(win, win.threads[token.thread]), false, token);
+      } else if (token.photo !== undefined && win.photos) {
+        openViewer(win, win.photos, token.photo, null);
+      }
+    }
+    win.stack.slice(0, -1).forEach(v => { v.hidden = true; });
+    updateBar();
+    if (snap.scroll !== null) requestAnimationFrame(() => requestAnimationFrame(() => {
+      const scroller = win.stack.at(-1)?.querySelector(".vw-scroll");
+      if (scroller) scroller.scrollTop = snap.scroll * (scroller.scrollHeight - scroller.clientHeight);
+    }));
+  }
+  function toggleLang() {
+    if (!screen) return;
+    const snap = snapshot();
+    lang = lang === "en" ? "ko" : "en";
+    populate();
+    restore(snap);
+    play(screen, [{opacity:.25, filter:"blur(3px)"},{opacity:1, filter:"blur(0)"}], {duration:320, easing:"cubic-bezier(.2,.8,.2,1)"});
+  }
+
+  function open(id, origin) {
+    if (!data[id]) return false;
+    if (overlay) teardown();
+    lastFocus = document.activeElement;
+    build(id);
+    const f = frame.getBoundingClientRect(), d = device.getBoundingClientRect();
+    if (origin) device.style.transformOrigin = (origin.x - d.left) + "px " + (origin.y - d.top) + "px";
+    play(device, [{scale:.08, opacity:0, offset:0},{opacity:1, offset:.25},{scale:1, opacity:1}], motion.zoom);
+    play(overlay.querySelector(".phone-backdrop"), [{opacity:0}], motion.soft);
+    play(overlay.querySelector(".phone-close"), [{opacity:0, scale:.6}], motion.press, {delay:180, fill:"backwards"});
+    play(overlay.querySelector(".phone-back"), [{opacity:0, translate:"-8px 0"}], motion.soft, {delay:200, fill:"backwards"});
+    void f;
+    overlay.querySelector(".lk-hint").focus({preventScroll:true});
+    document.addEventListener("keydown", onKey);
+    return true;
+  }
+  function teardown() {
+    clearInterval(clockTimer);
+    resizeObs?.disconnect();
+    document.removeEventListener("keydown", onKey);
+    overlay?.remove();
+    overlay = device = screen = viewport = null;
+    openApp = null;
+    state = "closed";
+  }
+  function close(animate = true) {
+    if (!overlay) return;
+    const node = overlay, dev = device;
+    clearInterval(clockTimer);
+    resizeObs?.disconnect();
+    document.removeEventListener("keydown", onKey);
+    overlay = device = screen = viewport = null;
+    openApp = null;
+    state = "closed";
+    node.style.pointerEvents = "none";
+    if (!animate || reduced.matches) { node.remove(); lastFocus?.focus?.({preventScroll:true}); return; }
+    const shrink = play(dev, [{scale:1, opacity:1},{scale:.12, opacity:0}], motion.zoom, {fill:"forwards"});
+    play(node.querySelector(".phone-backdrop"), [{opacity:1},{opacity:0}], {duration:260, easing:"ease-out"}, {fill:"forwards"});
+    play(node.querySelector(".phone-close"), [{opacity:1},{opacity:0}], {duration:120}, {fill:"forwards"});
+    play(node.querySelector(".phone-back"), [{opacity:1},{opacity:0}], {duration:120}, {fill:"forwards"});
+    shrink.finished.catch(() => {}).finally(() => node.remove());
+    lastFocus?.focus?.({preventScroll:true});
+  }
+  function onKey(event) {
+    if (!screen) return;
+    if (state === "code") {
+      if (/^[0-9]$/.test(event.key)) { press(event.key); event.preventDefault(); return; }
+      if (event.key === "Backspace") { code = code.slice(0, -1); paintDots(); return; }
+    }
+    if (state === "app" && openApp) {
+      const top = openApp.win.stack.at(-1);
+      if (top?.stepPhoto && (event.key === "ArrowLeft" || event.key === "ArrowRight")) { top.stepPhoto(event.key === "ArrowRight" ? 1 : -1); return; }
+    }
+    if (event.key === "Escape") { event.stopPropagation(); goBack(); }
+  }
+  return {open, close, has: id => Boolean(data[id]), get isOpen() { return Boolean(overlay); }, get current() { return overlay ? phoneId : ""; }};
+}
