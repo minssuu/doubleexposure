@@ -59,7 +59,7 @@
     // 효과음 목록: 이름 → [파일, 음량, 재생 속도를 살짝 흔들지 여부]
     const SFX = {
       key:["key",.32,true], tap:["tap",.26,true], swipe:["swipe",.2,true], unlock:["unlock",.3,false],
-      wrong:["wrong",.36,false], lock:["lock",.3,false], leather:["leather",.42,true]
+      wrong:["wrong",.36,false], lock:["lock",.3,false], leather:["leather",.24,true]
     };
     for (const [name, [file]] of Object.entries(SFX)) loadEffect(name, "./assets/audio/sfx/" + file + ".wav");
     function init() {
@@ -334,7 +334,10 @@
       if (data.cardPosition) card.style.setProperty("--photo-y",data.cardPosition);
       const meta = el("span");
       meta.append(icon("arrow"));
-      card.append(el("strong","",data.title), meta);
+      const label = el("div","novel-label");
+      label.append(el("strong","",data.title));
+      if (data.subtitle) label.append(el("small","",data.subtitle));
+      card.append(label, meta);
       return card;
     };
     const stories = el("div","novel-list");
