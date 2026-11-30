@@ -18,7 +18,10 @@
     return /[bcdfghjklmnpqrstvwxz]$/i.test(last);
   }
   const nameInText = () => viewerName ? viewerName + (hasFinal(viewerName) ? "이" : "") : "애기";
-  const personalize = text => String(text).replace(/\{이름\}/g, nameInText());
+  // 부르는 말 '{이름}야'는 받침이 있으면 '지민아', 없으면 '민지야'
+  const personalize = text => String(text)
+    .replace(/\{이름\}야/g, () => viewerName ? viewerName + (hasFinal(viewerName) ? "아" : "야") : "애기야")
+    .replace(/\{이름\}/g, nameInText());
   const tmi = window.TMI || {};
   const titles = {entry:"", home:"", world:"세계관 & 과거 스토리", room:scenes.room.title, case:scenes.case.title,
     "novel-jen":novels.jen?.title || "", "novel-yujeong":novels.yujeong?.title || "", "tmi-jen":tmi.jen?.title || "이정현", "tmi-yujeong":tmi.yujeong?.title || "강유정"};
@@ -723,9 +726,25 @@
   const noteDefault = $("name-note").textContent;
   nameInput.addEventListener("input", () => { entryForm.classList.remove("need"); $("name-note").textContent = noteDefault; syncReady(); });
   entryForm.addEventListener("submit", event => { event.preventDefault(); enter(); });
+  // 성까지 적은 것 같으면(김민수, 남궁민수처럼) 성을 빼 달라고 안내합니다.
+  // 진짜 세 글자 이름일 수도 있으니, 같은 이름으로 한 번 더 누르면 그대로 들어갑니다.
+  const SURNAMES = "김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구민류나진지엄채원천방공현함변염여추도소석선설마길연위표명기반라왕금옥육인맹제모탁국어은편용예경봉사부가복태목형계피두감음빈동온호범좌팽승간상시갈단견당";
+  const COMPOUND = ["남궁","황보","제갈","선우","독고","사공","서문","동방"];
+  let surnameWarned = "";
+  const looksFullName = name => /^[가-힣]+$/.test(name) &&
+    ((name.length === 3 && SURNAMES.includes(name[0])) || (name.length === 4 && COMPOUND.includes(name.slice(0, 2))));
   function enter() {
     if (busy) return;
     const typed = cleanName(nameInput.value);
+    if (typed && looksFullName(typed) && surnameWarned !== typed) {
+      surnameWarned = typed;
+      const given = COMPOUND.includes(typed.slice(0, 2)) && typed.length === 4 ? typed.slice(2) : typed.slice(1);
+      entryForm.classList.add("need");
+      $("name-note").textContent = "성은 빼고 이름만 적어 주세요 (" + typed + " → " + given + ")";
+      nameInput.focus();
+      nameInput.animate([{translate:"0 0"},{translate:"-10px 0"},{translate:"8px 0"},{translate:"-5px 0"},{translate:"3px 0"},{translate:"0 0"}], {duration:420, easing:"ease-out"});
+      return;
+    }
     if (!typed) {
       // 이름 없이 들어갈 수 없음: 칸을 흔들고 다시 적게 함
       entryForm.classList.add("need");
