@@ -5,6 +5,20 @@
   const tracks = window.MUSIC_TRACKS;
   const lists = {jen:"JEN’S PLAYLIST", yujeong:"강유정의 플레이리스트"};
   const novels = window.NOVELS || {};
+  /* ── 방문자 이름: 입장할 때 꼭 적어야 하고, 이 브라우저에만 저장됩니다. 소설의 {이름} 자리에 들어갑니다. ── */
+  const NAME_KEY = "double-exposure:name";
+  const cleanName = value => String(value || "").replace(/[<>{}\[\]\\\/"`]/g, "").replace(/\s+/g, " ").trim().slice(0, 10);
+  let viewerName = "";
+  try { viewerName = cleanName(localStorage.getItem(NAME_KEY)); } catch {}
+  // 이름 끝 글자에 받침이 있으면 '지민이가'처럼 '이'를 붙여 조사가 자연스럽게 이어지게 합니다.
+  function hasFinal(name) {
+    const last = name.at(-1) || "";
+    const code = last.charCodeAt(0);
+    if (code >= 0xAC00 && code <= 0xD7A3) return (code - 0xAC00) % 28 !== 0;
+    return /[bcdfghjklmnpqrstvwxz]$/i.test(last);
+  }
+  const nameInText = () => viewerName ? viewerName + (hasFinal(viewerName) ? "이" : "") : "애기";
+  const personalize = text => String(text).replace(/\{이름\}/g, nameInText());
   const tmi = window.TMI || {};
   const titles = {entry:"", home:"", world:"세계관 & 과거 스토리", room:scenes.room.title, case:scenes.case.title,
     "novel-jen":novels.jen?.title || "", "novel-yujeong":novels.yujeong?.title || "", "tmi-jen":tmi.jen?.title || "이정현", "tmi-yujeong":tmi.yujeong?.title || "강유정"};
@@ -401,13 +415,13 @@
     if (!paragraphs.length) body.append(el("p","empty","아직 준비 중이에요."));
     for (const text of paragraphs) {
       const isBreak = /^\s*\*(\s*\*)*\s*$/.test(text);
-      body.append(el("p", isBreak ? "break" : "", isBreak ? "* * *" : text));
+      body.append(el("p", isBreak ? "break" : "", isBreak ? "* * *" : personalize(text)));
     }
     // 소설 끝의 편지: 편지지 모양으로
     if (data.letter?.paragraphs?.length) {
       const letter = el("div","letter");
       const paper = el("div","letter-paper");
-      for (const text of data.letter.paragraphs) paper.append(el("p","",text));
+      for (const text of data.letter.paragraphs) paper.append(el("p","",personalize(text)));
       if (data.letter.sign) paper.append(el("p","letter-sign",data.letter.sign));
       letter.append(paper);
       body.append(letter);
@@ -443,7 +457,9 @@
 
   function routeFromHash() {
     const [path, panelPart, listPart] = location.hash.slice(1).split("/").map(part => decodeURIComponent(part || ""));
-    const dest = path === "novel" ? "novel-jen" : Object.hasOwn(titles,path) ? path : "entry";
+    let dest = path === "novel" ? "novel-jen" : Object.hasOwn(titles,path) ? path : "entry";
+    // 이름을 적지 않았으면 어떤 주소로 들어와도 입장 화면부터
+    if (!viewerName) dest = "entry";
     const isPlayer = dest !== "entry" && panelPart === "music";
     const isPhone = panelPart === "phone" && Object.hasOwn(scenes,dest) && phone.has(dest + "-phone");
     const isView = panelPart === "view" && Boolean(findItem(dest, listPart));
@@ -561,7 +577,7 @@
         else if (entrance) play($("entry"),[{opacity:0,scale:1.04}],motion.soft);
         else if (oldPage !== "entry") fadeIn(next || surface);
         if (oldPage !== "entry" && !entrance) play($("place"),[{opacity:0,translate:"0 4px"}],motion.soft);
-        if (entrance) focus($("enter"));
+        if (entrance) focus(!viewerName && matchMedia("(pointer:fine)").matches ? $("viewer-name") : $("enter"));
         else if (page === "home" && oldPage !== "entry") focus(surface.querySelector('[data-page="' + lastCard + '"]') || surface);
         else focus(surface);
       }
@@ -700,8 +716,29 @@
     }
   }
   const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const entryForm = $("entry-form"), nameInput = $("viewer-name");
+  nameInput.value = viewerName;
+  const syncReady = () => entryForm.classList.toggle("ready", Boolean(cleanName(nameInput.value)));
+  syncReady();
+  const noteDefault = $("name-note").textContent;
+  nameInput.addEventListener("input", () => { entryForm.classList.remove("need"); $("name-note").textContent = noteDefault; syncReady(); });
+  entryForm.addEventListener("submit", event => { event.preventDefault(); enter(); });
   function enter() {
     if (busy) return;
+    const typed = cleanName(nameInput.value);
+    if (!typed) {
+      // 이름 없이 들어갈 수 없음: 칸을 흔들고 다시 적게 함
+      entryForm.classList.add("need");
+      $("name-note").textContent = "이름을 적어야 촬영을 시작할 수 있어요";
+      nameInput.focus();
+      nameInput.animate([{translate:"0 0"},{translate:"-10px 0"},{translate:"8px 0"},{translate:"-5px 0"},{translate:"3px 0"},{translate:"0 0"}], {duration:420, easing:"ease-out"});
+      navigator.vibrate?.(30);
+      return;
+    }
+    viewerName = typed;
+    nameInput.value = typed;
+    try { localStorage.setItem(NAME_KEY, typed); } catch {}
+    nameInput.blur();
     sound.wake();
     sound.click();
     const fadeMusic = firstEntry;
@@ -716,7 +753,7 @@
     iris.toggleAttribute("hidden",false);
     drawIris(1, BASE + TWIST);
     play($("entry").querySelector(".entry-photo"),[{scale:1},{scale:1.07}],{duration:CLOSE + 80,easing:"cubic-bezier(.5,0,.75,0)"},{fill:"forwards"});
-    play($("enter"),[{scale:1,opacity:1},{scale:.94,opacity:.7}],{duration:CLOSE,easing:"cubic-bezier(.4,0,.2,1)"},{fill:"forwards"});
+    play($("entry-form"),[{scale:1,opacity:1},{scale:.94,opacity:.7}],{duration:CLOSE,easing:"cubic-bezier(.4,0,.2,1)"},{fill:"forwards"});
     function frame() {
       const elapsed = performance.now() - start;
       let open;
@@ -738,18 +775,17 @@
         iris.toggleAttribute("hidden",true);
         busy = false;
         $("entry").querySelector(".entry-photo").getAnimations().forEach(a => a.cancel());
-        $("enter").getAnimations().forEach(a => a.cancel());
+        $("entry-form").getAnimations().forEach(a => a.cancel());
       }
     }
     pendingFrame = requestAnimationFrame(frame);
   }
-  $("enter").addEventListener("click",enter);
   $("back").addEventListener("click",back);
   window.addEventListener("popstate",() => {
     cancelAnimationFrame(pendingFrame);
     $("iris").toggleAttribute("hidden",true);
     $("entry").querySelector(".entry-photo").getAnimations().forEach(a => a.cancel());
-    $("enter").getAnimations().forEach(a => a.cancel());
+    $("entry-form").getAnimations().forEach(a => a.cancel());
     busy = false;
     render(routeFromHash());
   });

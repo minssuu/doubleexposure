@@ -43,9 +43,15 @@
   <section id="entry" aria-label="입장 화면">
     <video class="entry-photo" aria-hidden="true" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback></video><div class="entry-shade"></div>
     <div class="finder" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <button id="enter" aria-label="이중노출 촬영 시작">
-      <img class="work-logo" alt="이중노출"><span class="enter-hint">촬영 시작</span>
-    </button>
+    <form id="entry-form" class="entry-form" novalidate autocomplete="off">
+      <button id="enter" type="submit" aria-label="이중노출 촬영 시작"><img class="work-logo" alt="이중노출"></button>
+      <label class="name-field">
+        <span class="name-label"><i class="rec" aria-hidden="true"></i>NAME</span>
+        <input id="viewer-name" name="viewer-name" type="text" maxlength="10" inputmode="text" enterkeyhint="go" spellcheck="false" placeholder="이름을 적어 주세요" aria-describedby="name-note" required>
+        <span id="name-note" class="name-note" aria-live="polite">소설 속 그 아이의 자리에 당신의 이름이 들어갑니다</span>
+      </label>
+      <button class="enter-hint" type="submit">촬영 시작</button>
+    </form>
     <div class="focus-scale" aria-hidden="true"><i></i></div>
   </section>
 

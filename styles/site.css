@@ -355,3 +355,26 @@ input[type="range"]:focus-visible::-moz-range-thumb {transform:scale(1.65); back
 /* 사이트 전체에서 스크롤바를 숨깁니다(스크롤은 그대로 됨). */
 * {scrollbar-width:none}
 *::-webkit-scrollbar {display:none; width:0; height:0}
+
+/* ── 입장 화면 이름 칸: 카메라 뷰파인더 톤 ── */
+.entry-form {position:relative; display:grid; justify-items:center; gap:5.2cqw; text-shadow:0 2px 10px #07141d}
+.entry-form:before {content:""; position:absolute; z-index:-1; left:-14cqw; right:-14cqw; top:22%; bottom:-6%; background:radial-gradient(closest-side,#0b172266,transparent); pointer-events:none}
+.entry-form #enter {padding:2cqw 4cqw}
+.name-field {position:relative; display:grid; justify-items:center; gap:1.6cqw; width:min(64cqw,520px)}
+.name-label {display:flex; align-items:center; gap:1.4cqw; font-size:clamp(.6rem,2.3cqw,1.5rem); letter-spacing:.34em; padding-left:.34em; color:#ffffffd0; font-weight:600}
+.name-label .rec {width:1.5cqw; height:1.5cqw; min-width:6px; min-height:6px; border-radius:50%; background:#ffffff70; box-shadow:0 0 0 1px #ffffff40; transition:background .4s, box-shadow .4s}
+.entry-form.ready .name-label .rec {background:#ff3b30; box-shadow:0 0 8px #ff3b30b0; animation:rec 1.6s ease-in-out infinite}
+@keyframes rec {0%,100% {opacity:1} 50% {opacity:.35}}
+#viewer-name {
+  width:100%; padding:1.6cqw 2cqw 1.8cqw; border:0; border-radius:0; outline:none; background:transparent; color:#fff; text-align:center;
+  font:inherit; font-size:clamp(1rem,5cqw,3.2rem); font-weight:500; letter-spacing:.06em; caret-color:#ff3b30; text-shadow:0 1px 8px #07141db0;
+  border-bottom:1px solid #ffffff80; transition:border-color .3s;
+  background-image:linear-gradient(#fff,#fff); background-repeat:no-repeat; background-position:50% 100%; background-size:0 1px; transition:background-size .5s cubic-bezier(.2,.8,.2,1), border-color .3s;
+}
+#viewer-name::placeholder {color:#ffffff80; font-size:.82em; letter-spacing:.04em}
+#viewer-name:focus {background-size:100% 1px}
+.name-note {font-size:clamp(.64rem,2.6cqw,1.7rem); color:#ffffffc4; letter-spacing:.02em; word-break:keep-all; text-align:center; transition:color .3s}
+.entry-form.need .name-note {color:#ffd2cf}
+.entry-form .enter-hint {padding:2cqw 5cqw; color:#fff; transition:opacity .4s}
+.entry-form:not(.ready) .enter-hint {opacity:.4; animation:none}
+.entry-form:not(.ready) #enter img {opacity:.92}
