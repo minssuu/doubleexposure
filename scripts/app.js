@@ -42,7 +42,7 @@
     // 효과음 목록: 이름 → [파일, 음량, 재생 속도를 살짝 흔들지 여부]
     const SFX = {
       key:["key",.32,true], tap:["tap",.26,true], swipe:["swipe",.2,true], unlock:["unlock",.3,false],
-      wrong:["wrong",.36,false], lock:["lock",.3,false], leather:["leather",.42,true], door:["door",.4,false], carrier:["carrier",.38,false]
+      wrong:["wrong",.36,false], lock:["lock",.3,false], leather:["leather",.42,true]
     };
     for (const [name, [file]] of Object.entries(SFX)) loadEffect(name, "./assets/audio/sfx/" + file + ".wav");
     function init() {
@@ -772,11 +772,10 @@
     }
     const card = event.target.closest("button[data-page]");
     if (!card || busy) return;
-    // 카드별 효과음: 유정 쪽은 문 여는 소리, 정현 쪽은 캐리어 여는 소리, 소설은 책장 소리
-    const cardSound = {room:"door", "tmi-yujeong":"door", case:"carrier", "tmi-jen":"carrier"}[card.dataset.page];
-    if (cardSound) sound.fx(cardSound);
-    else if (readerPages[card.dataset.page]) sound.page();
-    else sound.fx("tap");
+    // 카드 효과음: 소설은 책장 소리, 인물 카드(유정의 방·정현의 캐리어·이정현·강유정)는 소리 없음
+    const quiet = ["room","case","tmi-jen","tmi-yujeong"].includes(card.dataset.page);
+    if (readerPages[card.dataset.page]) sound.page();
+    else if (!quiet) sound.fx("tap");
     if (Object.hasOwn(scenes,card.dataset.page) || card.dataset.page === "world") lastCard = card.dataset.page;
     commit(card.dataset.page);
   });
