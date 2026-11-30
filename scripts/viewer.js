@@ -1,7 +1,7 @@
 "use strict";
 /* 소품 크게 보기: 한 장짜리(네컷·여권·사진)는 크게 띄우고,
    book:true(일기장·앨범)는 한 장씩 넘기며 책장 넘김 소리를 냅니다. */
-function createViewer({frame, motion, play, reduced, onPage, onRequestClose}) {
+function createViewer({frame, motion, play, reduced, onPage, onOpen, onRequestClose}) {
   let overlay = null, stage = null, item = null, index = 0, turning = null, lastFocus = null;
   let flipped = false, flipping = null;
 
@@ -103,6 +103,7 @@ function createViewer({frame, motion, play, reduced, onPage, onRequestClose}) {
     else if ((event.key === "Enter" || event.key === " ") && item?.back) { event.preventDefault(); flip(); }
   }
   function open(data, origin) {
+    onOpen?.(data);
     if (overlay) teardown();
     item = data;
     index = 0;

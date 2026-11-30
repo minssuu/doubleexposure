@@ -35,11 +35,14 @@
 .btn-side.c {left:-.5cqw; top:33%; height:7.5%}
 .btn-side.d {right:-.5cqw; top:26%; height:11%}
 .phone-viewport {position:relative; width:100%; height:100%; overflow:hidden; border-radius:13.2% / 6.1%; background:#000; isolation:isolate}
+/* 일부 안드로이드 브라우저(삼성 인터넷 등)는 움직이는 앱 화면을 둥근 모서리 밖까지 그립니다.
+   overflow만으로는 안 잘리는 경우가 있어 clip-path로 한 번 더 둥글게 자릅니다. */
+.phone-viewport {-webkit-clip-path:inset(0 round 13.2% / 6.1%); clip-path:inset(0 round 13.2% / 6.1%); -webkit-mask-image:-webkit-radial-gradient(#fff,#000)}
 .phone-screen {
   position:absolute; left:0; top:0; width:390px; height:844px; transform-origin:0 0; overflow:hidden;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;
   color:#fff; font-size:17px; letter-spacing:-.01em; -webkit-font-smoothing:antialiased; user-select:none; -webkit-user-select:none;
-  --blue:#0a84ff;
+  --blue:#0a84ff; -webkit-clip-path:inset(0 round 51px); clip-path:inset(0 round 51px);
 }
 .phone-screen :where(button) {font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:inherit; letter-spacing:inherit}
 .phone-screen svg {width:auto; height:auto; fill:currentColor; stroke:none; display:block}

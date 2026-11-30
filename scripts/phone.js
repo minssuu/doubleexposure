@@ -1,7 +1,7 @@
 "use strict";
 /* 인물 핸드폰: 잠금화면 → (암호) → 홈화면 → 앱.
    화면은 실제 아이폰 크기(390×844)로 그린 뒤 기기 크기에 맞춰 통째로 줄입니다. */
-function createPhone({frame, motion, play, reduced, onRequestClose}) {
+function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => {}}) {
   const W = 390, H = 844;
   const data = window.PHONES || {};
   const unlocked = new Set();
@@ -232,8 +232,8 @@ function createPhone({frame, motion, play, reduced, onRequestClose}) {
     view.append(t("div","cd-title",L.enter), dots, hint, pad, foot);
     view.addEventListener("click", event => {
       const key = event.target.closest("[data-digit]");
-      if (key) { press(key.dataset.digit); return; }
-      if (event.target.closest(".cd-cancel")) { if (code) { code = code.slice(0, -1); paintDots(); } else relock(); }
+      if (key) { sfx("key"); press(key.dataset.digit); return; }
+      if (event.target.closest(".cd-cancel")) { sfx("key"); if (code) { code = code.slice(0, -1); paintDots(); } else relock(); }
       if (event.target.closest(".cd-emergency") && hintText) {
         hint.getAnimations().forEach(a => a.cancel());
         hint.animate([{opacity:0, filter:"blur(4px)"},{opacity:.78, filter:"blur(0)", offset:.12},{opacity:.78, filter:"blur(0)", offset:.8},{opacity:0, filter:"blur(3px)"}], {duration:4000, easing:"ease-in-out"});
@@ -253,9 +253,10 @@ function createPhone({frame, motion, play, reduced, onRequestClose}) {
     if (code.length < 4) return;
     if (code === String(conf.passcode)) {
       unlocked.add(phoneId);
-      setTimeout(() => goHome("code"), 140);
+      setTimeout(() => { sfx("unlock"); goHome("code"); }, 140);
     } else {
       navigator.vibrate?.([40, 40, 40]);
+      setTimeout(() => sfx("wrong"), 60);
       const dots = screen.querySelector(".cd-dots");
       const shake = dots.animate([{translate:"0 0"},{translate:"-22px 0"},{translate:"18px 0"},{translate:"-12px 0"},{translate:"7px 0"},{translate:"0 0"}], {duration:420, easing:"ease-out"});
       shake.finished.then(() => { code = ""; paintDots(); }).catch(() => {});
@@ -303,6 +304,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose}) {
       const app = event.target.closest("[data-app]");
       if (!app || state !== "home") return;
       const off = app.dataset.app === "camera" || (conf.disabledApps || []).includes(app.dataset.app);
+      sfx("tap");
       if (off) { play(app.querySelector(".ic"), [{scale:.86}], motion.press); return; }
       launch(app.dataset.app, app.querySelector(".ic"));
     });
@@ -321,6 +323,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose}) {
     if (animate) play(lock, [{opacity:0, scale:1.06}], motion.soft);
   }
   function relock() {
+    sfx("swipe");
     state = "lock";
     code = ""; paintDots();
     const lock = screen.querySelector(".ph-lock"), codeView = screen.querySelector(".ph-code");
@@ -333,6 +336,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose}) {
   }
   function unlockFrom(dy) {
     const lock = screen.querySelector(".ph-lock");
+    sfx(conf.passcode && !unlocked.has(phoneId) ? "swipe" : "unlock");
     const from = [{translate:"0 " + dy + "px", opacity:Math.max(0, 1 + dy / (H * .6))}];
     lock.style.translate = ""; lock.style.opacity = "";
     const gone = play(lock, [...from, {translate:"0 " + (-H) + "px", opacity:0}], motion.ui, {fill:"forwards"});
@@ -420,7 +424,10 @@ function createPhone({frame, motion, play, reduced, onRequestClose}) {
     state = "app";
     updateBar();
     const home = screen.querySelector(".ph-home");
-    if (instant) { home.style.opacity = "0"; return win; }
+    // 홈 화면은 투명도를 애니메이션하지 않고, 앱이 다 열리면 아예 숨깁니다.
+    // (안드로이드 일부 브라우저에서 흐림 효과가 든 홈 화면의 투명도를 움직이면, 돌아왔을 때 아이콘이 통째로 안 그려지는 문제가 있음)
+    const hideHome = () => { if (openApp?.win === win) { home.getAnimations().forEach(a => a.cancel()); home.hidden = true; } };
+    if (instant) { hideHome(); return win; }
     const r = screenRect(iconNode);
     const sx = r.w / W;
     const cx = r.x + r.w / 2 - W / 2, cy = r.y + r.h / 2 - H / 2;
@@ -429,9 +436,9 @@ function createPhone({frame, motion, play, reduced, onRequestClose}) {
       {transform:"translate(" + cx + "px," + cy + "px) scale(" + sx + ")", clipPath:"inset(" + crop + "px 0 " + crop + "px 0 round " + (W * .23) + "px)"},
       {transform:"none", clipPath:"inset(0 0 0 0 round 48px)"}
     ], motion.zoom);
-    play(win, [{opacity:0},{opacity:1}], {duration:150, easing:"ease-out"});
-    play(home, [{scale:1, opacity:1},{scale:1.08, opacity:0}], motion.zoom, {fill:"forwards"});
-    if (reduced.matches) home.style.opacity = "0";
+    const fadeIn = play(win, [{opacity:0},{opacity:1}], {duration:150, easing:"ease-out"});
+    play(home, [{scale:1},{scale:1.08}], motion.zoom, {fill:"forwards"});
+    if (fadeIn) setTimeout(hideHome, motion.zoom.duration); else hideHome();
     return win;
   }
   function closeApp() {
@@ -439,10 +446,12 @@ function createPhone({frame, motion, play, reduced, onRequestClose}) {
     const {win, icon} = openApp;
     openApp = null;
     state = "home";
+    sfx("swipe");
     setBar("light");
     const home = screen.querySelector(".ph-home");
     home.getAnimations().forEach(a => a.cancel());
     home.style.opacity = "";
+    home.hidden = false;
     const r = screenRect(icon);
     const sx = r.w / W, cx = r.x + r.w / 2 - W / 2, cy = r.y + r.h / 2 - H / 2, crop = (H - W) / 2;
     const shrink = play(win, [
@@ -450,7 +459,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose}) {
       {transform:"translate(" + cx + "px," + cy + "px) scale(" + sx + ")", clipPath:"inset(" + crop + "px 0 " + crop + "px 0 round " + (W * .23) + "px)"}
     ], motion.zoom, {fill:"forwards"});
     play(win, [{opacity:1},{opacity:0}], {duration:170, easing:"ease-in"}, {delay:motion.zoom.duration * .28, fill:"forwards"});
-    play(home, [{scale:1.08, opacity:0},{scale:1, opacity:1}], motion.zoom);
+    play(home, [{scale:1.08},{scale:1}], motion.zoom);
     if (shrink) shrink.finished.then(() => win.remove()).catch(() => win.remove()); else win.remove();
   }
   function pushView(win, view, animate) {
@@ -460,6 +469,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose}) {
     stack.append(view);
     updateBar();
     if (!animate || !prev) return;
+    sfx("tap");
     play(view, [{translate:"100% 0"},{translate:"0 0"}], motion.ui);
     play(prev, [{translate:"0 0", filter:"brightness(1)"},{translate:"-30% 0", filter:"brightness(.75)"}], motion.ui, {fill:"forwards"})
       ?.finished.then(() => { if (win.stack.includes(prev)) prev.hidden = true; prev.getAnimations().forEach(a => a.cancel()); }).catch(() => {});
@@ -469,6 +479,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose}) {
     if (win.stack.length < 2) return false;
     const view = win.stack.pop(), prev = win.stack.at(-1);
     prev.hidden = false;
+    sfx("swipe");
     updateBar();
     const out = play(view, [{translate:"0 0"},{translate:"100% 0"}], motion.ui, {fill:"forwards"});
     play(prev, [{translate:"-30% 0", filter:"brightness(.75)"},{translate:"0 0", filter:"brightness(1)"}], motion.ui);
@@ -754,6 +765,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose}) {
     seg.addEventListener("click", event => {
       const button = event.target.closest("button");
       if (!button) return;
+      sfx("tap");
       all.classList.toggle("on", button === all);
       missed.classList.toggle("on", button === missed);
       render(button === missed);
@@ -809,6 +821,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose}) {
     return fill;
   }
   function openViewer(win, photos, index, cell) {
+    if (cell) sfx("tap");
     const view = h("div","vw ph-viewer");
     view.dataset.bar = "light";
     const bar = navBar(win, "", {cls:"pv-bar"});
@@ -879,6 +892,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose}) {
     }
     if (state === "code") { relock(); return; }
     const bar = screen.querySelector(".ph-homebar");
+    sfx("tap");
     play(bar, [{translate:"0 -6px"}], motion.press);
   }
   function build(id) {
@@ -906,7 +920,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose}) {
       // 번역 버튼: 영어 화면 ↔ 한국어 화면
       const langBtn = h("button","phone-lang",'<svg viewBox="0 0 24 24"><path d="M3.5 5.5h9M8 3.5v2m3 0c-.6 4.4-3.3 7.6-7 9.5m2.3-6.3c1 2.3 2.8 4.1 5 5.2"/><path d="m12.5 20.5 4-10 4 10m-6.6-3.4h5.2"/></svg>');
       langBtn.append(t("span"));
-      langBtn.addEventListener("click", toggleLang);
+      langBtn.addEventListener("click", () => { sfx("tap"); toggleLang(); });
       overlay.append(langBtn);
     }
     backdrop.addEventListener("click", () => onRequestClose());
@@ -1040,6 +1054,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose}) {
   }
   function close(animate = true) {
     if (!overlay) return;
+    if (animate) sfx("lock");
     const node = overlay, dev = device;
     clearInterval(clockTimer);
     resizeObs?.disconnect();

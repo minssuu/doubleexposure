@@ -61,14 +61,15 @@ body:is([data-page="world"],[data-page="tmi-jen"],[data-page="tmi-yujeong"]) #su
 .world-hero + .world-kicker {position:relative; z-index:1; margin-top:-7cqw}
 .world-hero p {position:absolute; z-index:1; left:4.6cqw; right:4.6cqw; bottom:3.6cqw; margin:0; font-family:var(--serif); font-size:clamp(.78rem,3.4cqw,2.2rem); line-height:1.7; color:#eef1f5; word-break:keep-all}
 .world-kicker {margin:2cqw 0 -1cqw; font-size:clamp(.6rem,2.5cqw,1.6rem); letter-spacing:.24em; color:#9fb0c2; font-weight:600}
+.novel-list {display:grid; gap:2.6cqw}
 .novel-card {
-  position:relative; isolation:isolate; overflow:hidden; text-align:left; border-radius:2.6cqw; padding:6cqw 5cqw 5.4cqw;
+  position:relative; isolation:isolate; overflow:hidden; text-align:left; border-radius:2.6cqw; padding:4.8cqw 5cqw 4.4cqw;
   background:radial-gradient(120% 120% at 100% 0%,#3c4e66 0%,transparent 60%),linear-gradient(160deg,#25344a,#172231);
   box-shadow:0 1.2cqw 4cqw #0005; display:grid; gap:1.6cqw;
   transition:scale var(--press-dur,.3s) var(--press,ease);
 }
 .novel-card:active {scale:.97}
-.novel-card:before {content:""; position:absolute; inset:0; z-index:-2; background:var(--photo) center 55% / cover; transition:transform .65s cubic-bezier(.2,.7,.2,1)}
+.novel-card:before {content:""; position:absolute; inset:0; z-index:-2; background:var(--photo) center var(--photo-y,55%) / cover; transition:transform .65s cubic-bezier(.2,.7,.2,1)}
 .novel-card:after {content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#0d1622e6 0%,#0d1622b3 45%,#0d162240 100%)}
 .novel-card:hover:before {transform:scale(1.03)}
 .novel-card small {font-size:clamp(.62rem,2.6cqw,1.7rem); letter-spacing:.16em; color:#a9bbcd; font-weight:600}
@@ -77,7 +78,7 @@ body:is([data-page="world"],[data-page="tmi-jen"],[data-page="tmi-yujeong"]) #su
 .novel-card span svg {width:5cqw; height:5cqw}
 .tmi-row {margin-top:auto; display:grid; grid-template-columns:1fr 1fr; gap:2.4cqw}
 .tmi-btn {
-  position:relative; isolation:isolate; overflow:hidden; height:clamp(120px,34cqw,360px); border-radius:2.6cqw; padding:4cqw; text-align:left;
+  position:relative; isolation:isolate; overflow:hidden; height:clamp(116px,31cqw,330px); border-radius:2.6cqw; padding:4cqw; text-align:left;
   display:flex; flex-direction:column; justify-content:flex-end; color:#fff; box-shadow:0 1.2cqw 3.4cqw #0005;
   background:radial-gradient(110% 90% at 100% 0%,#3a4c66 0%,transparent 62%),linear-gradient(165deg,#263449,#151f2c);
   transition:scale var(--press-dur,.3s) var(--press,ease);
@@ -119,17 +120,46 @@ body.mast-solid .mast {background-color:#0e151ee6; -webkit-backdrop-filter:blur(
 @media (prefers-reduced-motion: reduce) {.tmi-body, .tmi-head svg {transition:none}}
 
 /* ── 소설·TMI 읽기 ─────────────────────────────── */
-body[data-page="novel"] #surface {background:#10141a}
-.reader {--fs:clamp(14px,3.8cqw,25px); width:min(86%,46em); margin:0 auto; padding:4cqw 0 14cqw; color:#e9e4da; font-family:var(--serif)}
+/* 소설 화면 배경: 소설마다 다른 그림을 아주 어둡게 깔고, 위아래는 더 어둡게 */
+body:is([data-page="novel-jen"],[data-page="novel-yujeong"]) #surface {
+  background:linear-gradient(180deg,#080b10f2 0%,#080b10d1 22%,#080b10d9 70%,#080b10f5 100%), var(--reader-bg,none) center / cover no-repeat, #0c1016;
+}
+.reader {--fs:clamp(14px,3.8cqw,25px); width:min(86%,46em); margin:0 auto; padding:4cqw 0 14cqw; color:#e6e8eb; font-family:inherit}
+.reader-head h1 {font-family:var(--serif)}
 .reader-progress {position:sticky; top:0; z-index:2; height:max(2px,.45cqw); margin:0 -8.1%; background:#ffffff10}
 .reader-progress i {display:block; height:100%; background:#d8cbb4; transform-origin:0 50%; transform:scaleX(0)}
 .reader-head {text-align:center; padding:8cqw 0 8cqw}
 .reader-head h1 {margin:0; font-size:clamp(1.3rem,6.8cqw,4.4rem); font-weight:700; letter-spacing:-.03em; line-height:1.3; color:#f6f1e7; word-break:keep-all}
 .reader-head .orn {display:block; margin-top:4cqw; color:#8f8574; letter-spacing:.6em; font-size:clamp(.7rem,3cqw,2rem)}
-.reader-body p {margin:0 0 1.15em; font-size:var(--fs); line-height:1.95; letter-spacing:-.004em; word-break:keep-all; overflow-wrap:break-word; text-wrap:pretty}
+.reader-body p {margin:0 0 1.2em; font-size:var(--fs); line-height:1.95; letter-spacing:-.01em; word-break:keep-all; overflow-wrap:break-word; text-wrap:pretty; text-shadow:0 1px 3px #0009}
+/* 문단이 화면에 들어올 때 은은하게 떠오르기 */
+.reader-body .veil {opacity:0; translate:0 10px; transition:opacity .9s cubic-bezier(.2,.7,.2,1), translate .9s cubic-bezier(.2,.7,.2,1)}
+.reader-body .veil.shown {opacity:1; translate:0 0}
+.reader-body .letter.veil {translate:0 22px; rotate:-2deg; transition-duration:1.2s}
+.reader-body .letter.veil.shown {translate:0 0; rotate:0deg}
+/* 편지지 */
+.letter {margin:3.4em -1% 1.4em}
+.letter-paper {
+  --lfs:calc(var(--fs) * 1.42); --lh:calc(var(--lfs) * 1.62);
+  position:relative; padding:calc(var(--lh) * 1.15) 1.5em calc(var(--lh) * 1.1) 2.6em; rotate:-.7deg;
+  color:#3b3530; font-family:"Nanum Pen Script","Gowun Batang",var(--serif),cursive; font-size:var(--lfs); line-height:var(--lh);
+  background-color:#f3ecdf;
+  background-image:
+    linear-gradient(90deg,transparent calc(1.7em - 1px),#e7a9a466 calc(1.7em - 1px),#e7a9a466 1.7em,transparent 1.7em),
+    repeating-linear-gradient(180deg,transparent 0,transparent calc(var(--lh) - 1px),#b9c7d680 calc(var(--lh) - 1px),#b9c7d680 var(--lh)),
+    radial-gradient(120% 90% at 0% 0%,#fffaf0 0%,transparent 60%),
+    radial-gradient(130% 100% at 100% 100%,#e3d6c0 0%,transparent 55%);
+  background-origin:content-box,content-box,border-box,border-box; background-clip:border-box;
+  border-radius:3px; box-shadow:0 1.6cqw 5cqw #000a, 0 .3cqw .8cqw #0006, inset 0 0 0 1px #ffffff80;
+}
+.letter-paper:before {content:""; position:absolute; left:0; right:0; top:50%; height:2px; background:linear-gradient(180deg,#00000014,#ffffff66); pointer-events:none}
+.letter-paper:after {content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; background:linear-gradient(115deg,#ffffff30 0%,transparent 30%,transparent 70%,#00000010 100%)}
+.reader-body .letter-paper p {margin:0 0 var(--lh); font-size:inherit; line-height:inherit; letter-spacing:.01em; text-shadow:none; word-break:keep-all}
+.reader-body .letter-paper p:last-of-type {margin-bottom:0}
+.reader-body .letter-paper .letter-sign {text-align:right; padding-right:.6em}
 .reader-body p.break {text-align:center; color:#8f8574; letter-spacing:.6em; margin:2.2em 0}
 .reader-body p.empty {text-align:center; color:#9c9486; padding:12cqw 0}
-@media (prefers-reduced-motion:reduce) {.iv-page {transition:none}}
+@media (prefers-reduced-motion:reduce) {.iv-page, .reader-body .veil {transition:none}}
 
 /* ── 플레이리스트 커버 이미지 ── */
 .pl-tile.has-cover {background:#151b22 var(--cover) center / cover}

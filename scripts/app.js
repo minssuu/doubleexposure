@@ -4,13 +4,13 @@
   const {scenes, logo, entry, entryVideo, world, worldVideo, worldPoster, playlistCovers = {}, tmiCovers = {}} = window.STORY;
   const tracks = window.MUSIC_TRACKS;
   const lists = {jen:"JEN’S PLAYLIST", yujeong:"강유정의 플레이리스트"};
-  const novel = window.NOVEL || {title:"", paragraphs:[]};
+  const novels = window.NOVELS || {};
   const tmi = window.TMI || {};
   const titles = {entry:"", home:"", world:"세계관 & 과거 스토리", room:scenes.room.title, case:scenes.case.title,
-    novel:novel.title, "tmi-jen":tmi.jen?.title || "이정현", "tmi-yujeong":tmi.yujeong?.title || "강유정"};
+    "novel-jen":novels.jen?.title || "", "novel-yujeong":novels.yujeong?.title || "", "tmi-jen":tmi.jen?.title || "이정현", "tmi-yujeong":tmi.yujeong?.title || "강유정"};
   // 화면마다 '뒤로'의 기준이 되는 상위 화면
-  const parents = {home:"entry", world:"home", room:"home", case:"home", novel:"world", "tmi-jen":"world", "tmi-yujeong":"world"};
-  const readerPages = {novel:novel};
+  const parents = {home:"entry", world:"home", room:"home", case:"home", "novel-jen":"world", "novel-yujeong":"world", "tmi-jen":"world", "tmi-yujeong":"world"};
+  const readerPages = {"novel-jen":novels.jen, "novel-yujeong":novels.yujeong};
   const profilePages = {"tmi-jen":tmi.jen, "tmi-yujeong":tmi.yujeong};
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const audio = $("audio");
@@ -39,6 +39,12 @@
     };
     loadEffect("shutter","./assets/audio/shutter.wav");
     loadEffect("page","./assets/audio/page.wav");
+    // 효과음 목록: 이름 → [파일, 음량, 재생 속도를 살짝 흔들지 여부]
+    const SFX = {
+      key:["key",.32,true], tap:["tap",.26,true], swipe:["swipe",.2,true], unlock:["unlock",.3,false],
+      wrong:["wrong",.36,false], lock:["lock",.3,false], leather:["leather",.42,true], door:["door",.4,false], carrier:["carrier",.38,false]
+    };
+    for (const [name, [file]] of Object.entries(SFX)) loadEffect(name, "./assets/audio/sfx/" + file + ".wav");
     function init() {
       if (ctx || !usable) return;
       try {
@@ -92,7 +98,7 @@
         const g = ctx.createGain();
         g.gain.value = gainValue;
         source.buffer = effects[name];
-        source.playbackRate.value = name === "page" ? .94 + Math.random() * .12 : 1;
+        source.playbackRate.value = name === "page" || SFX[name]?.[2] ? .94 + Math.random() * .12 : 1;
         source.connect(g);
         g.connect(ctx.destination);
         source.start();
@@ -104,7 +110,14 @@
     }
     const click = () => effect("shutter","./assets/audio/shutter.wav",SHUTTER_VOLUME);
     const page = () => { wake(); effect("page","./assets/audio/page.wav",PAGE_VOLUME); };
-    return {wake, apply, silence, fadeIn, click, page};
+    // 버튼·핸드폰·소품 효과음. 소리를 끈 상태(음소거)면 효과음도 내지 않습니다.
+    const fx = name => {
+      const spec = SFX[name];
+      if (!spec || muted) return;
+      wake();
+      effect(name, "./assets/audio/sfx/" + spec[0] + ".wav", spec[1]);
+    };
+    return {wake, apply, silence, fadeIn, click, page, fx};
   })();
 
   /* ── 모션: 아이폰식 스프링 ───────────────────────────────────────────
@@ -160,10 +173,10 @@
   let busy = false;
   const lyricView = createLyricsView($("lyric-area"),audio,reduced,motion);
   // 인물 핸드폰 (content/phones.js에 내용이 있는 소품만 열립니다)
-  const phone = createPhone({frame:$("frame"), motion, play, reduced, onRequestClose:() => back()});
+  const phone = createPhone({frame:$("frame"), motion, play, reduced, onRequestClose:() => back(), sfx:name => sound.fx(name)});
   let phoneOrigin = null;
   // 소품 크게 보기 (일기장·앨범은 책장 넘기기)
-  const viewer = createViewer({frame:$("frame"), motion, play, reduced, onPage:() => sound.page(), onRequestClose:() => back()});
+  const viewer = createViewer({frame:$("frame"), motion, play, reduced, onPage:() => sound.page(), onOpen:item => item.sound && sound.fx(item.sound), onRequestClose:() => back()});
   let viewerOrigin = null;
   const findItem = (scene, id) => scenes[scene]?.items.find(entry => entry.id === id && entry.pages?.length);
   let playRequest = 0;
@@ -296,12 +309,20 @@
     if (worldVideo) hero.append(loopVideo(worldVideo, worldPoster));
     else hero.style.setProperty("--photo",cssImage(world));
     wrap.append(hero, el("p","world-kicker","STORY"));
-    const card = el("button","novel-card");
-    card.dataset.page = "novel";
-    card.style.setProperty("--photo",cssImage(world));
-    const meta = el("span");
-    meta.append(icon("arrow"));
-    card.append(el("strong","",novel.title), meta);
+    // 소설 버튼 두 개: 위는 정현의 이야기(겨울 보육원), 아래는 유정의 이야기(봄 보육원)
+    const novelCard = (id, data) => {
+      const card = el("button","novel-card");
+      card.dataset.page = id;
+      card.style.setProperty("--photo",cssImage(data.card || world));
+      if (data.cardPosition) card.style.setProperty("--photo-y",data.cardPosition);
+      const meta = el("span");
+      meta.append(icon("arrow"));
+      card.append(el("strong","",data.title), meta);
+      return card;
+    };
+    const stories = el("div","novel-list");
+    if (novels.jen) stories.append(novelCard("novel-jen", novels.jen));
+    if (novels.yujeong) stories.append(novelCard("novel-yujeong", novels.yujeong));
     const row = el("nav","tmi-row");
     row.setAttribute("aria-label","인물 소개");
     // 버튼 그림은 새 이미지를 받으면 photo 자리에 경로를 넣으면 됩니다.
@@ -313,7 +334,7 @@
       return button;
     };
     row.append(tmiButton("tmi-jen", "이정현", tmiCovers.jen), tmiButton("tmi-yujeong", "강유정", tmiCovers.yujeong));
-    wrap.append(card, row);
+    wrap.append(stories, row);
     return wrap;
   }
   /* ── 인물 상세 페이지: 상단 배경 영상 + 기본 정보 + 펼쳐 보는 TMI ── */
@@ -379,11 +400,37 @@
     const paragraphs = data.paragraphs || [];
     if (!paragraphs.length) body.append(el("p","empty","아직 준비 중이에요."));
     for (const text of paragraphs) {
-      const isBreak = /^\s*(\*\s*){3}\s*$/.test(text);
+      const isBreak = /^\s*\*(\s*\*)*\s*$/.test(text);
       body.append(el("p", isBreak ? "break" : "", isBreak ? "* * *" : text));
     }
+    // 소설 끝의 편지: 편지지 모양으로
+    if (data.letter?.paragraphs?.length) {
+      const letter = el("div","letter");
+      const paper = el("div","letter-paper");
+      for (const text of data.letter.paragraphs) paper.append(el("p","",text));
+      if (data.letter.sign) paper.append(el("p","letter-sign",data.letter.sign));
+      letter.append(paper);
+      body.append(letter);
+    }
     reader.append(progress, head, body);
+    revealOnScroll(reader);
     return reader;
+  }
+  // 소설 문단이 화면에 들어올 때 살짝 떠오르며 나타납니다.
+  let revealer = null;
+  function revealOnScroll(root) {
+    revealer?.disconnect();
+    const items = root.querySelectorAll(".reader-body > p, .letter");
+    if (reduced.matches || !("IntersectionObserver" in window)) return;
+    items.forEach(node => node.classList.add("veil"));
+    revealer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("shown");
+        revealer.unobserve(entry.target);
+      }
+    }, {root:surface, rootMargin:"0px 0px -6% 0px", threshold:.05});
+    items.forEach(node => revealer.observe(node));
   }
   surface.addEventListener("scroll",() => {
     // 배경 영상 위로 글이 올라오면 상단 로고 뒤를 어둡게 깔아 겹쳐 보이지 않게 합니다.
@@ -396,7 +443,7 @@
 
   function routeFromHash() {
     const [path, panelPart, listPart] = location.hash.slice(1).split("/").map(part => decodeURIComponent(part || ""));
-    const dest = Object.hasOwn(titles,path) ? path : "entry";
+    const dest = path === "novel" ? "novel-jen" : Object.hasOwn(titles,path) ? path : "entry";
     const isPlayer = dest !== "entry" && panelPart === "music";
     const isPhone = panelPart === "phone" && Object.hasOwn(scenes,dest) && phone.has(dest + "-phone");
     const isView = panelPart === "view" && Boolean(findItem(dest, listPart));
@@ -504,6 +551,9 @@
       const next = page === "home" ? makeHome() : Object.hasOwn(scenes,page) ? makeScene(page)
         : page === "world" ? makeWorld() : profilePages[page] ? makeProfile(page) : readerPages[page] ? makeReader(page) : null;
       surface.replaceChildren(...(next ? [next] : []));
+      // 소설 화면: 그 소설의 배경 그림을 아주 어둡게 뒤에 깝니다.
+      const bg = readerPages[page]?.background;
+      if (bg) surface.style.setProperty("--reader-bg", cssImage(bg)); else surface.style.removeProperty("--reader-bg");
       surface.scrollTop = page === "home" ? homeScroll : 0;
       if (oldPage) {
         if (origin && previous && next) zoomOpen(next, origin, previous);
@@ -722,6 +772,11 @@
     }
     const card = event.target.closest("button[data-page]");
     if (!card || busy) return;
+    // 카드별 효과음: 유정 쪽은 문 여는 소리, 정현 쪽은 캐리어 여는 소리, 소설은 책장 소리
+    const cardSound = {room:"door", "tmi-yujeong":"door", case:"carrier", "tmi-jen":"carrier"}[card.dataset.page];
+    if (cardSound) sound.fx(cardSound);
+    else if (readerPages[card.dataset.page]) sound.page();
+    else sound.fx("tap");
     if (Object.hasOwn(scenes,card.dataset.page) || card.dataset.page === "world") lastCard = card.dataset.page;
     commit(card.dataset.page);
   });
