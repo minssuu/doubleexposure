@@ -188,7 +188,7 @@
   let lastCard = "";
   let firstEntry = true;
   let busy = false;
-  const lyricView = createLyricsView($("lyric-area"),audio,reduced,motion);
+  const lyricView = createLyricsView($("lyric-area"),audio,reduced,motion,() => playAudio());
   // 인물 핸드폰 (content/phones.js에 내용이 있는 소품만 열립니다)
   const phone = createPhone({frame:$("frame"), motion, play, reduced, onRequestClose:() => back(), sfx:name => sound.fx(name)});
   let phoneOrigin = null;

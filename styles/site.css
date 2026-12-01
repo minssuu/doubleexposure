@@ -378,3 +378,7 @@ input[type="range"]:focus-visible::-moz-range-thumb {transform:scale(1.65); back
 .entry-form .enter-hint {padding:2cqw 5cqw; color:#fff; transition:opacity .4s}
 .entry-form:not(.ready) .enter-hint {opacity:.4; animation:none}
 .entry-form:not(.ready) #enter img {opacity:.92}
+
+/* 가사 줄 누르면 그 위치로 이동 */
+#lyric-area p.seekable {cursor:pointer; transform-origin:0 50%}
+@media (hover:hover) {#lyric-area p.seekable:hover {opacity:.95; filter:brightness(1.25)}}

@@ -1,7 +1,7 @@
 // Each timestamp selects one complete line in the original MP3.
 // 현재 줄은 영역 위쪽(첫 줄은 맨 위, 이후엔 위에서 약 18% 지점)에 고정되고,
 // 줄이 바뀔 때 각 줄이 조금씩 늦게 따라 올라오는 애플 뮤직식 물결 모션을 씁니다.
-function createLyricsView(area, audio, reducedMotion, motion) {
+function createLyricsView(area, audio, reducedMotion, motion, requestPlay) {
   let rows = [];
   let cues = [];
   let active = null;
@@ -107,7 +107,7 @@ function createLyricsView(area, audio, reducedMotion, motion) {
       const row = document.createElement("p");
       row.textContent = line.text;
       if (line.parallel) row.className = "parallel";
-      if (Number.isFinite(line.time)) cues.push({time:line.time, row});
+      if (Number.isFinite(line.time)) { cues.push({time:line.time, row}); row.dataset.time = String(line.time); row.classList.add("seekable"); }
       rows.push(row);
       fragment.append(row);
     }
@@ -150,6 +150,22 @@ function createLyricsView(area, audio, reducedMotion, motion) {
       moveTo(active?.row || rows[0], false);
     }, 2600);
   }
+  // 가사 줄을 누르면 그 줄로 재생 위치를 옮깁니다(유튜브 뮤직처럼). 손가락으로 끌어 스크롤한 경우는 제외.
+  let downAt = null;
+  area.addEventListener("pointerdown", event => { downAt = {x:event.clientX, y:event.clientY, scroll:area.scrollTop}; });
+  area.addEventListener("click", event => {
+    const row = event.target.closest("p[data-time]");
+    if (!row || !downAt) return;
+    const moved = Math.abs(event.clientX - downAt.x) + Math.abs(event.clientY - downAt.y) + Math.abs(area.scrollTop - downAt.scroll);
+    downAt = null;
+    if (moved > 10) return;
+    clearTimeout(returnTimer);
+    setBrowsing(false);
+    audio.currentTime = Math.max(0, parseFloat(row.dataset.time) + .02);
+    row.animate([{scale:.97}, {scale:1}], {duration:280, easing:"cubic-bezier(.2,.8,.2,1)"});
+    if (audio.paused) requestPlay?.();
+    sync(true);
+  });
   area.addEventListener("pointerdown", () => { pointerDown = true; manualScroll(); });
   const release = () => {
     if (!pointerDown) return;
