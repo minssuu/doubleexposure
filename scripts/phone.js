@@ -544,13 +544,16 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
     const chats = [...(m.chats || [])].map(c => ({...c, name:pick(c,"name"), listTime:pick(c,"listTime"), items:parseScript(pick(c,"script"), pick(c,"name"))}))
       .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
     win.chats = chats;
-    win.pushView(m.type === "instagram" ? instaInbox(win, chats) : kakaoList(win, chats, m), false);
+    // 인스타에 내 프로필이 있으면 프로필이 첫 화면, DM은 오른쪽 위 버튼으로
+    if (m.type === "instagram" && m.profile) win.pushView(instaProfile(win, chats, m.profile), false);
+    else win.pushView(m.type === "instagram" ? instaInbox(win, chats) : kakaoList(win, chats, m), false);
   }
-  function kakaoList(win, chats) {
+  function kakaoList(win, chats, m = {}) {
     const view = h("div","vw kk-list");
     view.dataset.bar = "dark";
     const head = h("div","kk-head");
-    head.append(t("h1","",L.chats), h("span","kk-tools", svg("search") + svg("plusChat") + svg("gear")));
+    const headTitle = t("h1","",L.chats);
+    head.append(headTitle, h("span","kk-tools", svg("search") + svg("plusChat") + svg("gear")));
     const scroll = h("div","vw-scroll");
     for (const chat of chats) {
       const last = lastMessage(chat.items);
@@ -567,9 +570,21 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
       scroll.append(row);
     }
     const tabs = h("nav","kk-tabs");
+    // 첫 탭(친구)과 둘째 탭(채팅)만 눌러서 바꿀 수 있습니다.
+    let friendsView = null;
+    const tabEls = [];
+    const showTab = n => {
+      tabEls.forEach((tab, i) => tab.classList.toggle("on", i === n));
+      headTitle.textContent = n === 0 ? L.friends : L.chats;
+      if (n === 0) { friendsView = friendsView || kakaoFriends(win, m); scroll.hidden = true; friendsView.hidden = false; if (!friendsView.isConnected) view.insertBefore(friendsView, tabs); }
+      else { scroll.hidden = false; if (friendsView) friendsView.hidden = true; }
+    };
     [["tabFriends",L.friends],["tabChat",L.chats],["tabOpen",L.openchat],["tabShop",L.shopping],["tabMore",L.more]].forEach(([icon, label], n) => {
-      const tab = h("span","tab" + (n === 1 ? " on" : ""), svg(icon));
+      const tab = h(n < 2 && (n === 1 || m.friends) ? "button" : "span","tab" + (n === 1 ? " on" : ""), svg(icon));
       tab.setAttribute("aria-label", label);
+      if (n === 0 && m.friends) tab.addEventListener("click", () => { sfx("tap"); showTab(0); });
+      if (n === 1) tab.addEventListener("click", () => { sfx("tap"); showTab(1); });
+      tabEls.push(tab);
       tabs.append(tab);
     });
     view.append(head, scroll, tabs);
@@ -626,6 +641,153 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
     requestAnimationFrame(() => { body.scrollTop = body.scrollHeight; });
     return view;
   }
+  // ── 카톡 친구 탭 + 내 프로필 ──
+  function kakaoFriends(win, m) {
+    const scroll = h("div","vw-scroll kk-friends");
+    const me = m.me || {name:conf.owner || ""};
+    const mine = h("button","kk-me");
+    const mineMid = h("span","mid");
+    mineMid.append(t("b","",me.name || ""));
+    if (me.status) mineMid.append(t("span","st",me.status));
+    mine.append(avatar({name:me.name, avatar:me.avatar},"kakao"), mineMid);
+    if (me.music) mine.append(kakaoMusicPill(me.music));
+    mine.addEventListener("click", () => win.pushView(kakaoProfile(win, me), true, {view:"kprofile"}));
+    scroll.append(mine, t("div","kk-sec","친구 " + (m.friends || []).length));
+    for (const f of m.friends || []) {
+      const row = h("div","kk-friend");
+      const mid = h("span","mid");
+      mid.append(t("b","",f.name));
+      if (f.status) mid.append(t("span","st",f.status));
+      row.append(avatar({name:f.name, avatar:f.avatar},"kakao"), mid);
+      if (f.music) row.append(kakaoMusicPill(f.music));
+      scroll.append(row);
+    }
+    return scroll;
+  }
+  function kakaoMusicPill(text) {
+    const pill = h("span","kk-music", '<svg viewBox="0 0 16 16"><path d="M6 3v7.3A2.3 2.3 0 1 0 7.5 12V5.5l5-1.3v4.6A2.3 2.3 0 1 0 14 11V2z"/></svg>');
+    pill.append(t("span","",text));
+    return pill;
+  }
+  function kakaoProfile(win, me) {
+    const view = h("div","vw kk-profile");
+    view.dataset.bar = "light";
+    const bg = h("div","kp-bg");
+    if (me.background) bg.style.backgroundImage = "url(" + JSON.stringify(new URL(me.background, document.baseURI).href) + ")";
+    else bg.classList.add("empty");
+    const top = h("div","kp-top");
+    const close = h("button","kp-close",'<svg viewBox="0 0 22 22" class="ln"><path d="M5 5l12 12M17 5 5 17"/></svg>');
+    close.setAttribute("aria-label", L.back);
+    close.addEventListener("click", () => win.popView());
+    top.append(close, h("span","kp-icons", svg("gear")));
+    const center = h("div","kp-center");
+    if (me.music) center.append(kakaoMusicPill(me.music));
+    const av = avatar({name:me.name, avatar:me.avatar},"kakao");
+    av.classList.add("kp-av");
+    center.append(av, t("b","kp-name",me.name || ""));
+    if (me.status) center.append(t("p","kp-status",me.status));
+    const actions = h("div","kp-actions");
+    for (const [icon, label] of [[svg("bubble"),"나와의 채팅"],['<svg viewBox="0 0 24 24" class="ln"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',"프로필 편집"],['<svg viewBox="0 0 24 24" class="ln"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>',"스토리"]]) {
+      const a = h("span","kp-act", icon); a.append(t("span","",label)); actions.append(a);
+    }
+    view.append(bg, h("div","kp-shade"), top, center, actions);
+    return view;
+  }
+
+  // ── 인스타 내 프로필 ──
+  const IG = {
+    plus:'<svg viewBox="0 0 24 24" class="ln"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/></svg>',
+    dm:'<svg viewBox="0 0 24 24" class="ln"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5-7.5-4z"/></svg>',
+    home:'<svg viewBox="0 0 24 24" class="ln"><path d="M3.5 10.5 12 3.5l8.5 7V20h-5.5v-6h-6v6H3.5z"/></svg>',
+    reels:'<svg viewBox="0 0 24 24" class="ln"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M3.5 8.5h17M9 3.5l2.5 5M14.5 3.5l2.5 5"/><path d="m10.5 11.5 4 2.5-4 2.5z"/></svg>',
+    grid:'<svg viewBox="0 0 24 24" class="ln"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></svg>',
+    tag:'<svg viewBox="0 0 24 24" class="ln"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><circle cx="12" cy="10" r="2.8"/><path d="M7 20c.8-3 2.6-4.4 5-4.4s4.2 1.4 5 4.4"/></svg>',
+    dots:'<svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/></svg>',
+    bookmark:'<svg viewBox="0 0 24 24" class="ln"><path d="M6 3.5h12v17l-6-4.5-6 4.5z"/></svg>',
+    comment:'<svg viewBox="0 0 24 24" class="ln"><path d="M20.5 11.5a8.5 8.5 0 1 1-3.3-6.7 8.4 8.4 0 0 1 3.3 6.7c0 1.6-.4 3-1.2 4.3l1.2 4.4-4.4-1.2"/></svg>'
+  };
+  const IGL = {
+    en:{posts:"posts", followers:"followers", following:"following", edit:"Edit profile", share:"Share profile", postsTitle:"Posts", likes:n => n.toLocaleString("en-US") + " likes"},
+    ko:{posts:"게시물", followers:"팔로워", following:"팔로잉", edit:"프로필 편집", share:"프로필 공유", postsTitle:"게시물", likes:n => "좋아요 " + n.toLocaleString("ko-KR") + "개"}
+  };
+  function igDate(d) {
+    const [y, m, day] = d.split("-").map(Number);
+    return lang === "en" ? new Date(y, m - 1, day).toLocaleDateString("en-US", {month:"long", day:"numeric", year:"numeric"}) : y + "년 " + m + "월 " + day + "일";
+  }
+  function instaProfile(win, chats, p) {
+    const G = IGL[lang] || IGL.en;
+    const view = h("div","vw ig-profile");
+    view.dataset.bar = "light";
+    const head = h("div","ig-head ig-phead");
+    const user = h("b","ig-user");
+    user.append(t("span","",conf.handle || ""), h("i","",svg("chevD")));
+    const dm = h("button","ig-dm", IG.dm);
+    const unread = chats.filter(c => c.unread).length;
+    if (unread) dm.append(t("em","badge",String(unread)));
+    dm.setAttribute("aria-label", L.messages);
+    dm.addEventListener("click", () => win.pushView(instaInbox(win, chats), true, {view:"inbox"}));
+    head.append(user, h("span","ig-tools", IG.plus), dm, h("span","ig-tools", svg("menu")));
+    const scroll = h("div","vw-scroll");
+    const top = h("div","ig-ptop");
+    const av = h("span","ig-pav");
+    if (p.avatar) av.style.backgroundImage = "url(" + JSON.stringify(new URL(p.avatar, document.baseURI).href) + ")";
+    const stats = h("div","ig-stats");
+    for (const [n, label] of [[(p.posts || []).length, G.posts],[p.followers || 0, G.followers],[p.following || 0, G.following]]) {
+      const s = h("span"); s.append(t("b","",Number(n).toLocaleString("en-US")), t("small","",label)); stats.append(s);
+    }
+    top.append(av, stats);
+    const info = h("div","ig-pinfo");
+    info.append(t("b","",p.name || ""));
+    const bio = pick(p,"bio"); if (bio) info.append(t("p","",bio));
+    const btns = h("div","ig-pbtns");
+    btns.append(t("span","",G.edit), t("span","",G.share));
+    const ptabs = h("div","ig-ptabs");
+    ptabs.append(h("span","on", IG.grid), h("span","", IG.reels), h("span","", IG.tag));
+    const grid = h("div","ig-grid");
+    (p.posts || []).forEach((post, n) => {
+      const cell = h("button","ig-cell");
+      cell.style.backgroundImage = "url(" + JSON.stringify(new URL(post.thumb || post.src, document.baseURI).href) + ")";
+      cell.setAttribute("aria-label", post.alt || "");
+      cell.addEventListener("click", () => win.pushView(instaPosts(win, p, n), true, {view:"igposts", index:n}));
+      grid.append(cell);
+    });
+    scroll.append(top, info, btns, ptabs, grid);
+    const nav = h("nav","ig-nav");
+    const me = h("span","ig-nav-me");
+    if (p.avatar) me.style.backgroundImage = av.style.backgroundImage;
+    nav.append(h("span","", IG.home), h("span","", svg("search")), h("span","", IG.plus), h("span","", IG.reels), me);
+    view.append(head, scroll, nav);
+    return view;
+  }
+  function instaPosts(win, p, index) {
+    const G = IGL[lang] || IGL.en;
+    const view = h("div","vw ig-posts");
+    view.dataset.bar = "light";
+    const bar = navBar(win, G.postsTitle, {cls:"ig-thead"});
+    const scroll = h("div","vw-scroll");
+    const cells = [];
+    for (const post of p.posts || []) {
+      const art = h("article","ig-post");
+      const head = h("div","ig-post-head");
+      const av = h("span","ig-mini");
+      if (p.avatar) av.style.backgroundImage = "url(" + JSON.stringify(new URL(p.avatar, document.baseURI).href) + ")";
+      head.append(av, t("b","",conf.handle || ""), h("span","ig-more", IG.dots));
+      const img = h("div","ig-post-img");
+      img.style.backgroundImage = "url(" + JSON.stringify(new URL(post.src, document.baseURI).href) + ")";
+      img.setAttribute("role","img"); img.setAttribute("aria-label", post.alt || "");
+      const acts = h("div","ig-acts");
+      acts.append(h("span","", svg("heart")), h("span","", IG.comment), h("span","", IG.dm), h("span","ig-save", IG.bookmark));
+      const cap = h("p","ig-cap");
+      cap.append(t("b","",conf.handle || ""), document.createTextNode(" " + (pick(post,"caption") || "")));
+      art.append(head, img, acts, t("b","ig-likes",G.likes(post.likes || 0)), cap, t("time","",igDate(post.date)));
+      scroll.append(art);
+      cells.push(art);
+    }
+    view.append(bar, scroll);
+    requestAnimationFrame(() => { if (cells[index]) scroll.scrollTop = cells[index].offsetTop - 4; });
+    return view;
+  }
+
   function instaInbox(win, chats) {
     const view = h("div","vw ig-inbox");
     view.dataset.bar = "light";
@@ -654,7 +816,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
       row.addEventListener("click", () => win.pushView(instaThread(win, chat), true, {chat:chats.indexOf(chat)}));
       scroll.append(row);
     }
-    head.querySelector(".ig-hback").addEventListener("click", () => closeApp());
+    head.querySelector(".ig-hback").addEventListener("click", () => { if (win.stack.length > 1 && win.stack.at(-1) === view) win.popView(); else closeApp(); });
     view.append(head, search, sub, scroll);
     return view;
   }
@@ -1324,6 +1486,9 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
     const win = launch(snap.app, icon, true);
     if (!win) return;
     for (const token of snap.tokens) {
+      if (token.view === "inbox") { win.pushView(instaInbox(win, win.chats), false, token); continue; }
+      if (token.view === "igposts") { win.pushView(instaPosts(win, conf.messenger.profile, token.index || 0), false, token); continue; }
+      if (token.view === "kprofile") { win.pushView(kakaoProfile(win, conf.messenger.me || {}), false, token); continue; }
       if (token.chat !== undefined && win.chats?.[token.chat]) {
         const chat = win.chats[token.chat];
         win.pushView(conf.messenger?.type === "instagram" ? instaThread(win, chat) : kakaoRoom(win, chat), false, token);

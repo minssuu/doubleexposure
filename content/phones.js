@@ -615,6 +615,23 @@ window.PHONES = {
       {app: "phone", title: "부재중 전화", text: "어마마마", time: ""}
     ],
     messenger: {
+      // 카톡 첫 탭(친구). me = 유정 프로필(누르면 크게 열림), friends = 친구 목록(눌러도 안 열림)
+      // avatar 없으면 기본 프사(아빵이·어마마마·김지은·한소라는 아래 profiles 사진을 씀). background = 유정 프로필 배경
+      me: {"name": "강유정", "status": "급한 건 전화ㄱ", "music": "Love On Top - Beyoncé", "avatar": "./assets/phone/profiles/yujeong.webp", "background": "./assets/phone/profiles/yujeong-bg.webp"},
+      friends: [
+        {"name": "우리애기❤️"},
+        {"name": "아빵이", "status": "건강이 최고다"},
+        {"name": "어마마마", "status": "전화가 빨라요^^"},
+        {"name": "김지은", "status": "서울 22~27", "music": "여행 - 볼빨간사춘기"},
+        {"name": "한소라", "status": "답 없으면 자는 중"},
+        {"name": "이수빈", "avatar": "./assets/phone/profiles/subin.webp", "music": "밤편지 - 아이유"},
+        {"name": "최민경 대리", "avatar": "./assets/phone/profiles/minkyung.webp", "status": "12/24 연차입니다"},
+        {"name": "정다희 선배", "avatar": "./assets/phone/profiles/dahee.webp", "status": "다음엔 180"},
+        {"name": "은채쌤💇🏻‍♀️", "avatar": "./assets/phone/profiles/eunchae.webp", "status": "예약 문의는 문자로 부탁드려요 :)"},
+        {"name": "작은고모", "avatar": "./assets/phone/profiles/gomo.webp", "status": "사진 누르면 크게 보인다 유정아"},
+        {"name": "오후반차 언니", "music": "긴 꿈 - 새소년"},
+        {"name": "타이어 김사장님", "status": "일요일 휴무"}
+      ],
       type: "kakao",
       name: "카카오톡",
       // 프로필 사진: 대화방 이름이나 단톡방 보낸 사람 이름과 같으면 그 사진이 뜹니다.
@@ -1047,6 +1064,125 @@ window.PHONES = {
     messenger: {
       type: "instagram",
       name: "Instagram",
+      // 내 프로필 탭 (앱을 열면 처음 보이는 화면). posts는 최신 글이 위. caption/captionKo, likes, date(YYYY-MM-DD)
+      profile: {
+        "name": "Jenny Bennett",
+        "avatar": "./assets/phone/insta/avatar.webp?v=2",
+        "bio": "Architect · Minneapolis",
+        "bioKo": "건축가 · 미니애폴리스",
+        "followers": 214,
+        "following": 187,
+        "posts": [
+          {
+            "src": "./assets/phone/insta/01-rd.webp",
+            "thumb": "./assets/phone/insta/01-rd-thumb.webp",
+            "date": "2018-12-07",
+            "likes": 68,
+            "caption": "Dad, it’s at the bottom. You’ll have to zoom in.",
+            "captionKo": "아빠, 맨 아래예요. 확대해야 보일 거예요.",
+            "alt": "기존 리버데일 아트센터 로비 사진. 열린 문 옆 명판 아래에 정현 이름이 작게 보임."
+          },
+          {
+            "src": "./assets/phone/insta/02-wine.webp",
+            "thumb": "./assets/phone/insta/02-wine-thumb.webp",
+            "date": "2018-05-13",
+            "likes": 45,
+            "caption": "Found the wine Mom ordered on my 21st birthday. She still orders it. So do I.",
+            "captionKo": "내 스물한 번째 생일에 엄마가 주문했던 와인을 찾았다. 엄마는 아직도 이걸 시킨다. 나도 그렇고.",
+            "alt": "베넷 부부 집 식탁. 라벨이 보이도록 조금 돌려 둔 와인병과 서로 다른 와인잔 세 개."
+          },
+          {
+            "src": "./assets/phone/insta/03-tangerine.webp",
+            "thumb": "./assets/phone/insta/03-tangerine-thumb.webp",
+            "date": "2017-12-25",
+            "likes": 38,
+            "caption": "The little one was in my coat pocket. I know who put it there.",
+            "captionKo": "작은 건 코트 주머니에서 나왔다. 누가 넣어 주셨는지 안다.",
+            "alt": "한국 성당에서 미사 후 점심을 먹은 자리. 스테인리스 식판 옆에 큰 귤 하나, 작은 귤 하나."
+          },
+          {
+            "src": "./assets/phone/insta/04-drawing.webp",
+            "thumb": "./assets/phone/insta/04-drawing-thumb.webp",
+            "date": "2017-03-04",
+            "likes": 31,
+            "caption": "Second year. Apparently I thought people could live quite happily without a bathroom door.",
+            "captionKo": "대학교 2학년 때. 그때의 나는 화장실 문 정도는 없어도 잘 살 수 있다고 생각했나 보다.",
+            "alt": "주방 싱크대 앞에 펼쳐 둔 대학 시절 도면. 이삿짐에서 나온 종이가 자꾸 말려서 머그잔 네 개로 모서리를 눌러 놨다."
+          },
+          {
+            "src": "./assets/phone/insta/05-river.webp?v=2",
+            "thumb": "./assets/phone/insta/05-river-thumb.webp?v=2",
+            "date": "2016-10-16",
+            "likes": 57,
+            "caption": "Nora got one before I could say “wait.” I like this one.",
+            "captionKo": "내가 “잠깐만” 할 새도 없이 노라가 찍었다. 이 사진은 마음에 든다.",
+            "alt": "강가 벤치에서 노라가 찍은 정현. 프사 원본에는 옆자리에 노라의 가방과 다 먹은 감자튀김 통까지 나옴."
+          },
+          {
+            "src": "./assets/phone/insta/06-snow.webp?v=2",
+            "thumb": "./assets/phone/insta/06-snow-thumb.webp?v=2",
+            "date": "2015-11-28",
+            "likes": 29,
+            "caption": "Mom wrote “Jenny helping” on the back. That was generous of her.",
+            "captionKo": "엄마가 뒷면에 ‘도와주는 제니’라고 써 두셨다. 좋게 봐주셨네.",
+            "alt": "오래된 인화사진을 식탁에 놓고 폰으로 다시 찍은 사진. 열세 살 정현이 너무 큰 방한복을 입고 아빠와 눈을 치우고 있다. 어린 정현의 삽은 거꾸로 들려 있음."
+          },
+          {
+            "src": "./assets/phone/insta/07-basil.webp",
+            "thumb": "./assets/phone/insta/07-basil-thumb.webp",
+            "date": "2015-06-20",
+            "likes": 23,
+            "caption": "Maya said to take a few leaves. Dinner was good. I owe Maya a plant.",
+            "captionKo": "마야가 잎 몇 장 따도 된다고 했다. 저녁은 맛있었다. 마야한테 화분 하나 사 줘야겠다.",
+            "alt": "창턱에 놓인 바질 화분. 한쪽 잎만 유독 듬성듬성하고 뒤에 토마토소스가 튄 냄비가 보임."
+          },
+          {
+            "src": "./assets/phone/insta/08-stew.webp",
+            "thumb": "./assets/phone/insta/08-stew-thumb.webp",
+            "date": "2014-12-26",
+            "likes": 19,
+            "caption": "Came here last December, too. She remembered I like an extra bowl of rice.",
+            "captionKo": "작년 12월에도 왔던 집. 내가 밥 한 공기 더 먹는 걸 기억하고 계셨다.",
+            "alt": "한국의 작은 식당. 벽 쪽 한 사람 자리에 수저와 물잔, 막 나온 김치찌개. 추운 데 있다 들어와서 렌즈 귀퉁이가 조금 뿌옇다."
+          },
+          {
+            "src": "./assets/phone/insta/09-cake.webp",
+            "thumb": "./assets/phone/insta/09-cake-thumb.webp",
+            "date": "2014-02-12",
+            "likes": 27,
+            "caption": "I put my birthday on the office calendar as “dentist.” Somebody remembered anyway.",
+            "captionKo": "사무실 달력에는 생일 대신 ‘치과’라고 써 놨는데. 그래도 누가 기억해 줬다.",
+            "alt": "사무실 책상 위 조그만 생일 케이크. 포크는 네 개, 초는 없고 옆 모니터에는 작업하던 도면이 열려 있음."
+          },
+          {
+            "src": "./assets/phone/insta/10-table.webp",
+            "thumb": "./assets/phone/insta/10-table-thumb.webp",
+            "date": "2013-08-03",
+            "likes": 16,
+            "caption": "First dinner at my table. Dad brought a drill. I forgot to buy a second chair.",
+            "captionKo": "내 식탁에서 먹은 첫 저녁. 아빠는 드릴까지 가져오셨는데 나는 의자 하나를 더 살 생각을 못 했다.",
+            "alt": "첫 아파트에 들인 중고 식탁. 의자가 아직 하나뿐이라 맞은편에는 아빠의 빨간 공구통을 놓고 피자를 먹은 흔적."
+          },
+          {
+            "src": "./assets/phone/insta/11-church.webp",
+            "thumb": "./assets/phone/insta/11-church-thumb.webp",
+            "date": "2012-12-25",
+            "likes": 11,
+            "caption": "I used to have to stand on this seat to see over the person in front.",
+            "captionKo": "예전에는 앞사람 너머를 보려면 이 의자 위에 올라서야 했다.",
+            "alt": "첫 번째 겨울의 솔재성당. 뒷문 근처에서 찍은 나무 의자. 외투 소매가 사진 귀퉁이에 걸려 있고 위치 태그는 없음."
+          },
+          {
+            "src": "./assets/phone/insta/12-roses.webp",
+            "thumb": "./assets/phone/insta/12-roses-thumb.webp",
+            "date": "2011-08-27",
+            "likes": 8,
+            "caption": "First paycheck. Bought Mom flowers. We both thought she owned a vase.",
+            "captionKo": "첫 월급으로 엄마한테 꽃을 사 드렸다. 엄마도 나도 우리 집에 꽃병 하나쯤은 있는 줄 알았다.",
+            "alt": "계정의 첫 게시물. 베넷 부부 집 주방에 슈퍼마켓 꽃다발이 포장째 계량컵에 꽂혀 있다. 오래된 폰으로 찍어서 흰 장미가 조금 노랗게 나옴."
+          }
+        ]
+      },
       chats: [
         {
           name: "보육원",
