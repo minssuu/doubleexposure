@@ -1,0 +1,3 @@
+// 자동 생성: park-ji-yoon-road.txt 와 같은 내용입니다. txt를 고친 뒤에는 이 파일도 다시 만들어야 합니다.
+window.LYRICS_TEXT = window.LYRICS_TEXT || {};
+window.LYRICS_TEXT["park-ji-yoon-road"] = "살며시 스민 바람을 이고\n그리던 날들이 떠올라\n하늘을 봐 널 불러봐 음음\n\n거리엔 온통 너와의 기억 (I always see u)\n모퉁일 서성이던 고양이\n비 내린 여름밤의 꿈처럼\n셀 수 없는 너의 소리가 내게 들려와\n\n바람이 불어 오늘도 널 생각해\n같이 가자 손 내밀던 니 손끝과\n돌아온다던 너의 마지막 말을\n한참을 지나 보내고 난 알았어\n\n아주 오래된 골목길 따라서\n멀리서 들려오는 라디오\n이렇게 많은 날들이 가고\n겁 없이 흘려보낸 너를 다시 볼 수 있을까\n\n바람이 불어 오늘도 널 생각해\n같이 가자 손 내밀던 니 손끝과\n돌아온다던 너의 마지막 말을\n한참을 지나 보내고 난 알았어\n\n시간이 흐르고 모든 것이 가면\n다 사라져 버린데\n아직도 혼자서 널 잊지 못하고\n돌아서 말없이 너를 불러봐\n\n사랑해 너를 사랑해 (Don't say love anymore)\n그대여 나의 그대여 (I say good bye)\n사랑해 너를 사랑해 (Don't say love anymore)\n그대여 나의 그대여 (I say good bye)\n";

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>가사 싱크 맞추기 · 이중노출</title>
+<style>
+  :root {color-scheme:dark}
+  * {box-sizing:border-box}
+  body {margin:0; min-height:100dvh; background:#10151c; color:#e8ecf0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif; -webkit-tap-highlight-color:transparent}
+  main {max-width:640px; margin:0 auto; padding:18px 16px 220px}
+  h1 {font-size:1.15rem; margin:4px 0 4px}
+  .lead {margin:0 0 14px; color:#9fb0c2; font-size:.86rem; line-height:1.6}
+  select, button {font:inherit; color:inherit}
+  select {width:100%; padding:11px 12px; border-radius:10px; border:1px solid #ffffff22; background:#1a222d}
+  audio {width:100%; margin:12px 0 6px}
+  .row {display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:6px 0 10px}
+  .row button, .row label {padding:9px 12px; border-radius:9px; border:1px solid #ffffff1f; background:#1a222d; font-size:.86rem}
+  .row label {display:flex; gap:6px; align-items:center}
+  ol {list-style:none; margin:10px 0 0; padding:0}
+  li {display:grid; grid-template-columns:64px 1fr; gap:10px; padding:9px 10px; border-radius:9px; font-size:.95rem; line-height:1.45}
+  li .tm {color:#7f93a8; font-variant-numeric:tabular-nums; font-size:.82rem; padding-top:2px}
+  li.done .tm {color:#9fd3a8}
+  li.next {background:#24324a; outline:1px solid #6f9bff66}
+  li.live {background:#2a3b2e}
+  li.next .tm::after {content:" ←"; color:#ffd479}
+  .dock {position:fixed; left:0; right:0; bottom:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:#0c1117f2; border-top:1px solid #ffffff14; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
+  .dock-in {max-width:640px; margin:0 auto; display:grid; gap:8px}
+  #tap {width:100%; padding:20px; border-radius:14px; border:0; background:#ff3b30; color:#fff; font-size:1.1rem; font-weight:700; letter-spacing:.02em}
+  #tap:active {transform:scale(.98)}
+  .dock .row {margin:0}
+  textarea {width:100%; min-height:90px; margin-top:14px; padding:10px; border-radius:10px; border:1px solid #ffffff22; background:#0d1218; color:#cfe3ff; font:12px/1.5 ui-monospace,Menlo,Consolas,monospace}
+  .hint {color:#8796a6; font-size:.8rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>가사 싱크 맞추기</h1>
+  <p class="lead">곡을 고르고 재생한 뒤, 가사 한 줄이 <b>시작되는 순간마다</b> 아래 빨간 버튼(또는 스페이스바)을 누르세요. 다 누르면 맨 아래에 숫자 목록이 나옵니다. 그 숫자를 복사해서 보내 주시면 사이트에 넣어 드려요. 이 페이지는 사이트 메뉴에 연결되어 있지 않아서 방문자에게는 보이지 않아요.</p>
+  <select id="pick"></select>
+  <audio id="audio" controls preload="auto"></audio>
+  <div class="row">
+    <button id="back3">↺ 3초 뒤로</button>
+    <button id="undo">마지막 탭 취소</button>
+    <button id="reset">처음부터 다시</button>
+    <label><input type="checkbox" id="slow"> 0.8배속</label>
+    <label><input type="checkbox" id="preview"> 미리 보기</label>
+  </div>
+  <p class="hint">틀렸다 싶으면 '마지막 탭 취소'를 누르고 조금 앞으로 돌린 뒤 다시 누르면 돼요. 아래 목록의 줄을 누르면 그 줄의 시각으로 이동해요.</p>
+  <ol id="lines"></ol>
+  <textarea id="out" readonly placeholder="여기에 결과 숫자가 나옵니다"></textarea>
+  <div class="row"><button id="copy">결과 복사</button><span class="hint" id="copied"></span></div>
+</main>
+<div class="dock"><div class="dock-in">
+  <button id="tap">이 줄 시작! (스페이스)</button>
+</div></div>
+<script src="./content/music.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const tracks = (window.MUSIC_TRACKS || []).filter(t => t.lyricsFile || (t.lyrics && t.lyrics.length));
+  const audio = $("audio");
+  let lines = [], times = [], track = null;
+  for (const t of tracks) $("pick").append(new Option(t.title + " — " + t.artist, t.id));
+  const decode = buf => { try { return new TextDecoder("utf-8", {fatal:true}).decode(buf); } catch { return new TextDecoder("euc-kr").decode(buf); } };
+  const fromScript = file => new Promise((res, rej) => {
+    const key = file.split("/").pop().replace(/\.txt$/, "");
+    if (window.LYRICS_TEXT?.[key]) return res(window.LYRICS_TEXT[key]);
+    const s = document.createElement("script"); s.src = file.replace(/\.txt$/, ".js");
+    s.onload = () => window.LYRICS_TEXT?.[key] ? res(window.LYRICS_TEXT[key]) : rej(); s.onerror = rej; document.head.append(s);
+  });
+  async function loadLines(t) {
+    if (!t.lyricsFile) return t.lyrics.map(l => l.text);
+    let text;
+    try { const r = await fetch(t.lyricsFile); if (!r.ok) throw 0; text = decode(await r.arrayBuffer()); }
+    catch { text = await fromScript(t.lyricsFile); }
+    return text.replace(/^﻿/, "").replace(/\r/g, "").split("\n").map(s => s.trim()).filter(Boolean);
+  }
+  const fmt = s => s == null ? "—" : (Math.floor(s / 60) + ":" + (s % 60).toFixed(2).padStart(5, "0"));
+  function paint() {
+    const ol = $("lines"); ol.replaceChildren();
+    lines.forEach((text, n) => {
+      const li = document.createElement("li");
+      li.className = (n < times.length ? "done" : "") + (n === times.length ? " next" : "");
+      li.innerHTML = '<span class="tm"></span><span></span>';
+      li.children[0].textContent = fmt(times[n]);
+      li.children[1].textContent = text;
+      li.addEventListener("click", () => { if (times[n] != null) audio.currentTime = Math.max(0, times[n] - .3); });
+      ol.append(li);
+    });
+    $("out").value = times.length ? JSON.stringify(times) + (times.length < lines.length ? "  // " + times.length + "/" + lines.length + "줄" : "") : "";
+    ol.querySelector(".next")?.scrollIntoView({block:"center", behavior:"smooth"});
+  }
+  async function choose(id) {
+    track = tracks.find(t => t.id === id);
+    audio.src = track.src;
+    lines = await loadLines(track);
+    times = [];
+    paint();
+  }
+  function tap() {
+    if (!track || times.length >= lines.length) return;
+    if (audio.paused) { audio.play(); return; }
+    times.push(Math.round(Math.max(0, audio.currentTime - .12) * 100) / 100);   // 누르는 반응 시간만큼 살짝 앞당김
+    paint();
+  }
+  $("pick").addEventListener("change", e => choose(e.target.value));
+  $("tap").addEventListener("click", tap);
+  document.addEventListener("keydown", e => {
+    if (e.code === "Space" && e.target.tagName !== "SELECT") { e.preventDefault(); tap(); }
+    if (e.code === "Backspace") { times.pop(); paint(); }
+  });
+  $("undo").addEventListener("click", () => { times.pop(); paint(); });
+  $("reset").addEventListener("click", () => { times = []; audio.currentTime = 0; paint(); });
+  $("back3").addEventListener("click", () => { audio.currentTime = Math.max(0, audio.currentTime - 3); });
+  $("slow").addEventListener("change", e => { audio.playbackRate = e.target.checked ? .8 : 1; });
+  audio.addEventListener("timeupdate", () => {
+    if (!$("preview").checked) return;
+    const src = times.length ? times : (track?.lyricTimes || []);
+    let k = -1; for (let i = 0; i < src.length; i++) if (audio.currentTime >= src[i]) k = i;
+    document.querySelectorAll("#lines li").forEach((li, n) => li.classList.toggle("live", n === k));
+  });
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("out").value); $("copied").textContent = "복사했어요"; }
+    catch { $("out").select(); document.execCommand("copy"); $("copied").textContent = "복사했어요"; }
+  });
+  if (tracks.length) { const want = new URLSearchParams(location.search).get("song"); $("pick").value = tracks.some(t => t.id === want) ? want : tracks[0].id; choose($("pick").value); }
+})();
+</script>
+</body>
+</html>

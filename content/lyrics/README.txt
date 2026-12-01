@@ -1,4 +1,4 @@
-이 폴더에 가사 텍스트 파일 두 개를 넣어 주세요.
+이 폴더의 가사 텍스트 파일(한 줄 = 가사 한 줄)을 곡마다 읽어 옵니다.
 
   never-gonna-be-alone.txt   Never Gonna Be Alone (LIM KIM)
   seo-in-guk.txt      애기야 (서인국)

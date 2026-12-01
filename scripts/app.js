@@ -357,6 +357,11 @@
     wrap.append(stories, row);
     return wrap;
   }
+  // 1 → 첫 번째, 2 → 두 번째 …
+  function ordinal(n) {
+    const words = ["", "첫", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열", "열한", "열두", "열세", "열네", "열다섯"];
+    return (words[n] || n) + " 번째";
+  }
   /* ── 인물 상세 페이지: 상단 배경 영상 + 기본 정보 + 펼쳐 보는 TMI ── */
   function makeProfile(id) {
     const data = profilePages[id] || {};
@@ -379,7 +384,7 @@
       wrap.append(facts);
     }
     const notes = data.tmi || [];
-    wrap.append(el("p","world-kicker","TMI"));
+    wrap.append(el("p","world-kicker","사소한 정보"));
     const list = el("div","tmi-list");
     if (!notes.length) list.append(el("p","tmi-empty","아직 준비 중이에요."));
     notes.forEach((text, n) => {
@@ -388,7 +393,7 @@
       const bodyId = id + "-tmi-" + (n + 1);
       head.setAttribute("aria-expanded","false");
       head.setAttribute("aria-controls",bodyId);
-      head.append(el("span","tmi-no",String(n + 1).padStart(2,"0")), el("strong","","TMI " + (n + 1)), icon("down"));
+      head.append(el("span","tmi-no",String(n + 1).padStart(2,"0")), el("strong","",ordinal(n + 1)), icon("down"));
       const panelBox = el("div","tmi-body");
       panelBox.id = bodyId;
       const inner = el("div");
