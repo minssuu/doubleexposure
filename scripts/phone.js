@@ -175,12 +175,16 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
     if (key === "messages") return {name:L.messages, icon:"ic-messages", glyph:"bubble"};
     if (key === "photos") return {name:L.photos, icon:"ic-photos", glyph:""};
     if (key === "camera") return {name:L.camera, icon:"ic-camera", glyph:"cam"};
+    if (key === "radar") return {name:conf.radar?.name || "레이더", icon:"ic-radar", glyph:""};
+    if (key === "study") return {name:pick(conf.study,"name") || "Hanmadi", icon:"ic-study", glyph:""};
     return {name:key, icon:"", glyph:""};
   }
   function appIcon(key, small) {
     const meta = appMeta(key);
     const icon = h("span","ic " + meta.icon + (small ? " sm" : ""));
     if (key === "photos") icon.innerHTML = '<i class="sun"></i><i class="hill a"></i><i class="hill b"></i>';
+    else if (key === "radar") icon.innerHTML = '<svg viewBox="0 0 64 64"><path d="M40 13a19 19 0 0 1 11 11" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".75"/><path d="M40 6a26 26 0 0 1 18 18" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".45"/><path d="M19 14v32h22" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    else if (key === "study") icon.innerHTML = '<b class="st-glyph">한</b>';
     else icon.innerHTML = svg(meta.glyph);
     if (key === "messenger" && conf.messenger?.type === "kakao") icon.innerHTML = svg("bubble") + '<i class="dots"><b></b><b></b><b></b></i>';
     if (key === "messenger" && conf.messenger?.type === "instagram") icon.innerHTML = svg("bubble") + '<i class="heart">' + svg("heartFill") + "</i>";
@@ -295,6 +299,8 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
       return button;
     };
     grid.append(makeApp("messenger"), makeApp("photos"));
+    // 인물별로 더 들어가는 앱 (extraApps: ["radar"] / ["study"])
+    for (const key of conf.extraApps || []) grid.append(makeApp(key));
     const pill = h("div","hm-search", svg("search"));
     pill.append(t("span","",L.search));
     const dock = h("div","hm-dock");
@@ -409,7 +415,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
 
   // ── 앱 실행/닫기 ──
   function launch(key, iconNode, instant = false) {
-    const builder = {messenger:buildMessenger, messages:buildMessages, phone:buildPhoneApp, photos:buildPhotos}[key];
+    const builder = {messenger:buildMessenger, messages:buildMessages, phone:buildPhoneApp, photos:buildPhotos, radar:buildRadar, study:buildStudy}[key];
     if (!builder) return;
     const win = h("div","app-win");
     win.dataset.app = key;
@@ -783,6 +789,322 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
   }
 
   // ── 사진 ──
+  // ── 레이더 (유정 폰: 커뮤니티 앱) ──
+  const RD_ICON = {
+    feed:'<svg viewBox="0 0 24 24" class="ln"><path d="M4 5h16M4 12h16M4 19h10"/></svg>',
+    dm:'<svg viewBox="0 0 24 24" class="ln"><path d="M4 5.5h16v10H9l-5 4z"/></svg>',
+    me:'<svg viewBox="0 0 24 24" class="ln"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.9-4 3.9-6.2 7.5-6.2s6.6 2.2 7.5 6.2"/></svg>',
+    bell:'<svg viewBox="0 0 24 24" class="ln"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
+    cmt:'<svg viewBox="0 0 24 24" class="ln"><path d="M4 5.5h16v10H9l-5 4z"/></svg>',
+    lock:'<svg viewBox="0 0 24 24" class="ln"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>',
+    pen:'<svg viewBox="0 0 24 24" class="ln"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'
+  };
+  function rdText(node, text) {
+    // **굵게** 표시만 살려서 넣습니다.
+    String(text).split(/(\*\*[^*]+\*\*)/).forEach(part => {
+      if (/^\*\*[^*]+\*\*$/.test(part)) node.append(t("b","",part.slice(2, -2)));
+      else if (part) node.append(document.createTextNode(part));
+    });
+    return node;
+  }
+  function rdAvatar(r, nick, size) {
+    const el = h("span","rd-av" + (size ? " " + size : ""));
+    const src = r.avatars?.[nick];
+    if (src) { el.style.backgroundImage = "url(" + JSON.stringify(new URL(src, document.baseURI).href) + ")"; el.classList.add("img"); }
+    else { const hue = hashHue(nick || "익명"); el.style.background = "hsl(" + hue + " 22% 86%)"; el.style.color = "hsl(" + hue + " 30% 32%)"; el.textContent = (nick || "익").replace(/[^가-힣A-Za-z0-9]/g, "")[0] || "익"; }
+    return el;
+  }
+  function buildRadar(win) {
+    const r = conf.radar || {posts:[], dms:[], myPosts:[], me:{}};
+    win.classList.add("app-radar");
+    const root = h("div","vw rd-root");
+    root.dataset.bar = "dark";
+    const body = h("div","rd-body");
+    const tabs = h("nav","rd-tabs");
+    const tabDefs = [["feed","커뮤니티"],["dm","대화"],["me","내 정보"]];
+    const tabBtns = {};
+    for (const [key, label] of tabDefs) {
+      const b = h("button","rd-tab", RD_ICON[key]);
+      b.append(t("span","",label));
+      b.addEventListener("click", () => { if (win.stack.length === 1) { sfx("tap"); show(key); } });
+      tabBtns[key] = b; tabs.append(b);
+    }
+    const show = key => {
+      body.replaceChildren(key === "dm" ? rdDmTab(win, r) : key === "me" ? rdMeTab(win, r) : rdFeedTab(win, r));
+      for (const [k, b] of Object.entries(tabBtns)) b.classList.toggle("on", k === key);
+    };
+    win.radarShow = key => { while (win.stack.length > 1) win.popView(); show(key); };
+    root.append(body, tabs);
+    win.pushView(root, false);
+    show("feed");
+  }
+  function rdHeader(title, logo) {
+    const head = h("div","rd-head");
+    if (logo) { const mark = h("span","rd-logo", '<i>L</i>'); mark.append(t("b","",title)); head.append(mark); }
+    else head.append(t("h1","",title));
+    head.append(h("span","rd-tools", svg("search") + RD_ICON.bell));
+    return head;
+  }
+  function rdPostRow(win, r, post, mine) {
+    const row = h("button","rd-post");
+    const top = h("div","rd-post-top");
+    top.append(t("span","rd-cat",post.cat));
+    if (post.private) { const p = h("span","rd-private", RD_ICON.lock); p.append(t("span","","나만 보기")); top.append(p); }
+    row.append(top, t("b","rd-title",post.title));
+    row.append(rdText(t("p","rd-prev"), (post.body?.[0] || "").replace(/\*\*/g, "")));
+    const meta = h("div","rd-meta");
+    meta.append(t("span","",post.author), t("i","","·"), t("span","",post.time));
+    const c = h("span","rd-cmt", RD_ICON.cmt); c.append(t("span","",String(post.comments?.length || 0)));
+    meta.append(c);
+    row.append(meta);
+    row.addEventListener("click", () => win.pushView(rdDetail(win, r, post), true));
+    return row;
+  }
+  function rdFeedTab(win, r) {
+    const wrap = h("div","rd-tab-view");
+    wrap.append(rdHeader(r.name || "레이더", true));
+    const cats = ["전체", ...new Set((r.posts || []).map(p => p.cat))];
+    const chips = h("div","rd-chips");
+    const list = h("div","rd-list");
+    const fill = cat => {
+      list.replaceChildren(...(r.posts || []).filter(p => cat === "전체" || p.cat === cat).map(p => rdPostRow(win, r, p)));
+      chips.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.textContent === cat));
+    };
+    for (const cat of cats) { const b = t("button","",cat); b.addEventListener("click", () => { sfx("tap"); fill(cat); }); chips.append(b); }
+    const scroll = h("div","vw-scroll");
+    scroll.append(chips, list);
+    wrap.append(scroll);
+    fill("전체");
+    const fab = h("span","rd-fab", RD_ICON.pen);
+    wrap.append(fab);
+    return wrap;
+  }
+  function rdNick(win, r, nick, cls) {
+    const el = t("b", cls || "", nick);
+    if (nick && nick === r.me?.nick) { el.classList.add("rd-link"); el.addEventListener("click", e => { e.stopPropagation(); sfx("tap"); win.radarShow("me"); }); }
+    return el;
+  }
+  function rdDetail(win, r, post) {
+    const view = h("div","vw rd-detail");
+    view.dataset.bar = "dark";
+    const bar = navBar(win, post.cat, {cls:"rd-nav"});
+    const scroll = h("div","vw-scroll");
+    const art = h("article","rd-article");
+    if (post.private) { const pv = h("div","rd-private-banner", RD_ICON.lock); pv.append(t("span","","나만 보기로 전환한 글입니다.")); art.append(pv); }
+    art.append(t("h2","",post.title));
+    const who = h("div","rd-who");
+    const info = h("span","rd-who-info");
+    info.append(rdNick(win, r, post.author), t("time","",post.time));
+    who.append(rdAvatar(r, post.author), info);
+    art.append(who);
+    const text = h("div","rd-body-text");
+    for (const para of post.body || []) text.append(rdText(t("p"), para));
+    art.append(text);
+    const cs = post.comments || [];
+    const cbox = h("section","rd-comments");
+    cbox.append(t("h3","","댓글 " + cs.length));
+    for (const c of cs) {
+      const nick = c.nick || post.author;
+      const row = h("div","rd-c");
+      const head = h("div","rd-c-head");
+      head.append(rdNick(win, r, nick));
+      if (c.op) head.append(t("em","rd-op","글쓴이"));
+      const main = h("div","rd-c-main");
+      main.append(head, rdText(t("p"), c.text));
+      row.append(rdAvatar(r, nick, "sm"), main);
+      cbox.append(row);
+    }
+    scroll.append(art, cbox);
+    const input = h("div","rd-input");
+    input.append(t("span","","댓글을 입력하세요"), h("i","", svg("send")));
+    view.append(bar, scroll, input);
+    return view;
+  }
+  function rdDate(d) {
+    const [y, m, day] = d.split(".").map(Number);
+    const dt = new Date(y, m - 1, day);
+    return {short:m + "월 " + day + "일", long:y + "년 " + m + "월 " + day + "일 " + "일월화수목금토"[dt.getDay()] + "요일"};
+  }
+  function rdDmTab(win, r) {
+    const wrap = h("div","rd-tab-view");
+    wrap.append(rdHeader("대화"));
+    const scroll = h("div","vw-scroll");
+    const list = [...(r.dms || [])].reverse();
+    for (const dm of list) {
+      const last = dm.messages.at(-1);
+      const row = h("button","rd-dm-row");
+      const mid = h("span","mid");
+      mid.append(t("b","",dm.nick), t("span","prev",last ? last.text : ""));
+      row.append(rdAvatar(r, dm.nick, "md"), mid, t("time","",rdDate(dm.date).short));
+      row.addEventListener("click", () => win.pushView(rdRoom(win, r, dm), true));
+      scroll.append(row);
+    }
+    wrap.append(scroll);
+    return wrap;
+  }
+  function rdRoom(win, r, dm) {
+    const view = h("div","vw rd-room");
+    view.dataset.bar = "dark";
+    const bar = navBar(win, dm.nick, {cls:"rd-nav"});
+    const scroll = h("div","vw-scroll");
+    const msgs = h("div","rd-msgs");
+    msgs.append(t("div","rd-day",rdDate(dm.date).long));
+    dm.messages.forEach((m, n) => {
+      const prev = dm.messages[n - 1];
+      const row = h("div","rd-msg" + (m.me ? " me" : ""));
+      if (!m.me) {
+        if (!prev || prev.me) row.append(rdAvatar(r, dm.nick, "sm"));
+        else row.append(h("span","rd-av-gap"));
+      }
+      row.append(t("span","rd-bubble",m.text));
+      if (prev && prev.me === m.me) row.classList.add("cont");
+      msgs.append(row);
+    });
+    scroll.append(msgs);
+    const input = h("div","rd-input");
+    input.append(t("span","","메시지 보내기"), h("i","", svg("send")));
+    view.append(bar, scroll, input);
+    requestAnimationFrame(() => { scroll.scrollTop = scroll.scrollHeight; });
+    return view;
+  }
+  function rdMeTab(win, r) {
+    const wrap = h("div","rd-tab-view");
+    const head = h("div","rd-head");
+    head.append(t("h1","","내 정보"), h("span","rd-tools", svg("gear")));
+    wrap.append(head);
+    const scroll = h("div","vw-scroll");
+    const card = h("div","rd-profile");
+    const me = r.me || {};
+    card.append(rdAvatar(r, me.nick, "lg"));
+    const info = h("div","rd-profile-info");
+    info.append(t("b","",me.nick || ""), t("span","rd-sub",[me.age, me.region].filter(Boolean).join(" · ")), t("p","",me.intro || ""));
+    card.append(info);
+    const stats = h("div","rd-stats");
+    const mine = r.myPosts || [];
+    for (const [n, label] of [[mine.length,"작성한 글"],[mine.reduce((s, p) => s + (p.comments || []).filter(c => c.op).length, 0),"남긴 댓글"]]) {
+      const s = h("span"); s.append(t("b","",String(n)), t("span","",label)); stats.append(s);
+    }
+    scroll.append(card, stats, t("h3","rd-sec","작성한 글"));
+    const list = h("div","rd-list");
+    for (const p of mine) list.append(rdPostRow(win, r, p, true));
+    scroll.append(list);
+    wrap.append(scroll);
+    return wrap;
+  }
+
+  // ── 한국어 공부 앱 (정현 폰) ──
+  const ST_ICON = {
+    learn:'<svg viewBox="0 0 24 24" class="ln"><path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 11.5V16c1.4 1.4 3 2 5 2s3.6-.6 5-2v-4.5"/></svg>',
+    words:'<svg viewBox="0 0 24 24" class="ln"><path d="M6 4h11a1 1 0 0 1 1 1v15l-6.5-3.5L5 20V5a1 1 0 0 1 1-1z"/></svg>',
+    review:'<svg viewBox="0 0 24 24" class="ln"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>',
+    flame:'<svg viewBox="0 0 24 24"><path d="M12 2.5c.6 3-1.2 4.4-2.6 6.2C8 10.4 7 12 7 14.2A5 5 0 0 0 12 19.5a5 5 0 0 0 5-5.2c0-2.6-1.6-4.4-2.4-5.6-.3 1.4-.9 2.3-1.8 2.8.4-3.5-.3-6.6-.8-9z"/></svg>',
+    check:'<svg viewBox="0 0 24 24" class="ln"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+    lockS:'<svg viewBox="0 0 24 24" class="ln"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8.5a3 3 0 0 1 6 0V11"/></svg>',
+    note:'<svg viewBox="0 0 24 24" class="ln"><path d="M5 19h4L19.5 8.5l-4-4L5 15z"/></svg>',
+    speaker:'<svg viewBox="0 0 24 24" class="ln"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/></svg>'
+  };
+  const SL = {
+    en:{learn:"Learn", words:"Words", review:"Review", streak:"day streak", goal:"Daily goal", done:"Done for today", unit:"Unit", lessons:"lessons",
+        cont:"Continue", next:"Up next", min:" min", saved:"Saved words", my:"My note", mistakes:"Mistakes I keep making", times:"times", path:"Your path", locked:"Locked"},
+    ko:{learn:"학습", words:"단어장", review:"오답 노트", streak:"일 연속 학습", goal:"오늘의 목표", done:"오늘 학습 완료", unit:"유닛", lessons:"과",
+        cont:"이어서 하기", next:"다음 학습", min:"분", saved:"저장한 단어", my:"내 메모", mistakes:"자꾸 틀리는 것", times:"번", path:"학습 경로", locked:"잠김"}
+  };
+  function buildStudy(win) {
+    const s = conf.study || {};
+    const S = SL[lang] || SL.en;
+    win.classList.add("app-study");
+    const root = h("div","vw st-root");
+    root.dataset.bar = "dark";
+    const body = h("div","st-body");
+    const tabs = h("nav","st-tabs");
+    const btns = {};
+    for (const key of ["learn","words","review"]) {
+      const b = h("button","st-tab", ST_ICON[key]);
+      b.append(t("span","",S[key]));
+      b.addEventListener("click", () => { sfx("tap"); show(key); });
+      btns[key] = b; tabs.append(b);
+    }
+    const show = key => {
+      body.replaceChildren(key === "words" ? stWords(s, S) : key === "review" ? stReview(s, S) : stLearn(s, S));
+      for (const [k, b] of Object.entries(btns)) b.classList.toggle("on", k === key);
+    };
+    root.append(body, tabs);
+    win.pushView(root, false);
+    show("learn");
+  }
+  function stTop(s, S) {
+    const top = h("div","st-top");
+    const brand = h("span","st-brand", '<i>한</i>');
+    brand.append(t("b","",pick(s,"name") || "Hanmadi"));
+    const streak = h("span","st-streak", ST_ICON.flame);
+    streak.append(t("b","",(s.streak || 0).toLocaleString("en-US")));
+    top.append(brand, streak);
+    return top;
+  }
+  function stLearn(s, S) {
+    const wrap = h("div","st-view");
+    wrap.append(stTop(s, S));
+    const scroll = h("div","vw-scroll");
+    const hero = h("div","st-hero");
+    hero.append(t("b","st-big",(s.streak || 0).toLocaleString("en-US")), t("span","",S.streak));
+    const goal = h("div","st-goal");
+    goal.append(h("span","st-ring", ST_ICON.check), t("span","",S.goal + " · " + (s.goalMinutes || 15) + S.min + " — " + S.done));
+    hero.append(goal);
+    const u = s.unit || {};
+    const unit = h("div","st-unit");
+    unit.append(t("span","st-unit-no",S.unit + " " + (u.no || "")), t("b","st-unit-ko",u.ko || ""), t("span","st-unit-en",pick(u,"title") || ""));
+    const bar = h("div","st-progress"); const fillw = h("i"); fillw.style.width = Math.round((u.done || 0) / (u.lessons || 1) * 100) + "%"; bar.append(fillw);
+    unit.append(bar, t("span","st-unit-count",(u.done || 0) + " / " + (u.lessons || 0) + " " + S.lessons));
+    const nextLine = h("div","st-next"); nextLine.append(t("span","",S.next), t("b","",pick(u,"next") || ""));
+    unit.append(nextLine, t("span","st-btn",S.cont));
+    const path = h("div","st-path");
+    path.append(t("h3","",S.path));
+    for (const p of s.path || []) {
+      const row = h("div","st-node " + (p.state || "done"));
+      row.append(h("span","st-dot", p.state === "locked" ? ST_ICON.lockS : p.state === "current" ? "" : ST_ICON.check));
+      const txt = h("span","st-node-txt");
+      txt.append(t("b","",S.unit + " " + p.no + " · " + p.ko), t("span","",pick(p,"title") || ""));
+      if (p.sub) txt.append(t("em","",p.sub));
+      row.append(txt);
+      path.append(row);
+    }
+    scroll.append(hero, unit, path);
+    wrap.append(scroll);
+    return wrap;
+  }
+  function stWords(s, S) {
+    const wrap = h("div","st-view");
+    wrap.append(stTop(s, S));
+    const scroll = h("div","vw-scroll");
+    scroll.append(t("h2","st-h",S.saved + " · " + (s.words || []).length));
+    for (const w of s.words || []) {
+      const card = h("div","st-word");
+      const head = h("div","st-word-head");
+      head.append(t("b","",w.ko), h("span","st-say", ST_ICON.speaker));
+      card.append(head, t("span","st-rom",w.rom || ""), t("p","st-mean",pick(w,"mean") || ""));
+      const note = pick(w,"note");
+      if (note) { const n = h("div","st-note", ST_ICON.note); n.append(t("span","",note)); card.append(n); }
+      scroll.append(card);
+    }
+    wrap.append(scroll);
+    return wrap;
+  }
+  function stReview(s, S) {
+    const wrap = h("div","st-view");
+    wrap.append(stTop(s, S));
+    const scroll = h("div","vw-scroll");
+    scroll.append(t("h2","st-h",S.mistakes));
+    for (const m of s.mistakes || []) {
+      const row = h("div","st-mis");
+      const pair = h("div","st-pair");
+      pair.append(t("s","st-wrong",m.wrong), t("i","","→"), t("b","st-right",m.right));
+      row.append(pair, t("span","st-mis-en",pick(m,"mean") || ""), t("em","st-count","×" + m.count));
+      scroll.append(row);
+    }
+    wrap.append(scroll);
+    return wrap;
+  }
+
   function buildPhotos(win) {
     win.classList.add("app-ios","app-photos");
     const photos = conf.photos || [];

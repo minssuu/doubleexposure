@@ -356,3 +356,160 @@
 
 /* 프로필 사진은 칸 크기에 맞춰 가운데를 채웁니다 */
 .phone-screen .av.img {background-size:cover; background-position:center; background-repeat:no-repeat}
+
+/* ── 레이더 (커뮤니티 앱) ── */
+.ic-radar {background:linear-gradient(145deg,#ff7eb6 0%,#ff4f97 55%,#e8367f 100%)}
+.ic-radar svg {width:100%; height:100%}
+.app-radar, .app-radar .vw {background:#fff; color:#15171a}
+.rd-root {display:flex; flex-direction:column}
+.rd-body {flex:1; min-height:0; position:relative}
+.rd-tab-view {position:absolute; inset:0; display:flex; flex-direction:column}
+.rd-head {flex:none; height:104px; padding:54px 18px 0; display:flex; align-items:center; justify-content:space-between}
+.rd-head h1 {margin:0; font-size:24px; font-weight:800; letter-spacing:-.02em}
+.rd-logo {display:flex; align-items:center; gap:8px}
+.rd-logo i {width:26px; height:26px; border-radius:7px; background:#15171a; color:#fff; display:grid; place-items:center; font:800 italic 16px/1 -apple-system,sans-serif}
+.rd-logo b {font-size:22px; font-weight:800; letter-spacing:-.03em}
+.rd-tools {display:flex; gap:16px; color:#15171a}
+.rd-tools svg {width:23px; height:23px; stroke-width:1.9}
+.rd-chips {display:flex; gap:8px; padding:4px 16px 12px; overflow-x:auto; scrollbar-width:none; border-bottom:1px solid #f0f1f3}
+.rd-chips::-webkit-scrollbar {display:none}
+.rd-chips button {flex:none; height:32px; padding:0 13px; border-radius:16px; background:#f2f3f5; color:#4a4f57; font-size:14px; font-weight:600}
+.rd-chips button.on {background:#15171a; color:#fff}
+.rd-list {display:flex; flex-direction:column}
+.rd-post {display:flex; flex-direction:column; gap:5px; padding:15px 18px 14px; border-bottom:1px solid #f0f1f3; text-align:left}
+.rd-post:active {background:#f7f8fa}
+.rd-post-top {display:flex; align-items:center; gap:6px}
+.rd-cat {font-size:12px; font-weight:700; color:#3b5bdb; background:#edf2ff; border-radius:5px; padding:2px 7px}
+.rd-private {display:flex; align-items:center; gap:3px; font-size:12px; color:#868e96}
+.rd-private svg {width:13px; height:13px; stroke-width:2}
+.rd-title {font-size:16px; font-weight:700; line-height:1.35; letter-spacing:-.02em}
+.rd-prev {margin:0; font-size:14px; line-height:1.45; color:#5c636c; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.rd-meta {display:flex; align-items:center; gap:5px; font-size:12.5px; color:#9aa0a8; margin-top:2px}
+.rd-meta i {font-style:normal}
+.rd-cmt {margin-left:auto; display:flex; align-items:center; gap:3px; color:#7b828b}
+.rd-cmt svg {width:15px; height:15px; stroke-width:1.9}
+.rd-fab {position:absolute; right:18px; bottom:18px; width:52px; height:52px; border-radius:50%; background:#15171a; color:#fff; display:grid; place-items:center; box-shadow:0 6px 16px #0003}
+.rd-fab svg {width:22px; height:22px; stroke-width:2}
+.rd-tabs {flex:none; height:84px; display:flex; justify-content:space-around; align-items:flex-start; padding-top:9px; border-top:1px solid #eef0f2; background:#fff}
+.rd-tab {display:flex; flex-direction:column; align-items:center; gap:3px; width:80px; color:#a3a9b1; font-size:11px; font-weight:600}
+.rd-tab svg {width:25px; height:25px; stroke-width:1.9}
+.rd-tab.on {color:#15171a}
+.rd-nav {border-bottom:1px solid #f0f1f3}
+.rd-nav .nav-back {color:#15171a}
+.rd-nav .nav-title {font-size:16px}
+.rd-article {padding:18px 18px 8px}
+.rd-private-banner {display:flex; align-items:center; gap:6px; padding:9px 12px; margin-bottom:14px; border-radius:10px; background:#f3f4f6; color:#5c636c; font-size:13px}
+.rd-private-banner svg {width:15px; height:15px; stroke-width:2}
+.rd-article h2 {margin:0 0 14px; font-size:20px; font-weight:800; line-height:1.35; letter-spacing:-.03em}
+.rd-who {display:flex; align-items:center; gap:10px; padding-bottom:14px; border-bottom:1px solid #f0f1f3}
+.rd-who-info {display:flex; flex-direction:column; gap:2px}
+.rd-who-info b {font-size:14px}
+.rd-who-info time {font-size:12px; color:#9aa0a8}
+.rd-body-text {padding:16px 0 8px}
+.rd-body-text p {margin:0 0 14px; font-size:15.5px; line-height:1.7; letter-spacing:-.01em; word-break:keep-all; white-space:pre-wrap}
+.rd-body-text b, .rd-c p b {font-weight:800}
+.rd-comments {border-top:8px solid #f4f5f7; padding:14px 18px 24px}
+.rd-comments h3 {margin:0 0 6px; font-size:14px; font-weight:700; color:#4a4f57}
+.rd-c {display:flex; gap:10px; padding:12px 0; border-bottom:1px solid #f3f4f6}
+.rd-c-main {flex:1; min-width:0}
+.rd-c-head {display:flex; align-items:center; gap:6px; margin-bottom:3px}
+.rd-c-head b {font-size:13.5px}
+.rd-op {font-style:normal; font-size:11px; font-weight:700; color:#3b5bdb; border:1px solid #bac8ff; border-radius:4px; padding:0 5px; line-height:17px}
+.rd-c p {margin:0; font-size:14.5px; line-height:1.55; word-break:keep-all}
+.rd-link {cursor:pointer; text-decoration:underline; text-decoration-color:#c5cad1; text-underline-offset:3px}
+.rd-av {flex:none; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; font-size:14px; font-weight:700; background-size:cover; background-position:center}
+.rd-av.sm {width:30px; height:30px; font-size:12px}
+.rd-av.md {width:48px; height:48px; font-size:17px}
+.rd-av.lg {width:76px; height:76px; font-size:26px}
+.rd-input {flex:none; display:flex; align-items:center; gap:10px; padding:10px 14px 30px; border-top:1px solid #f0f1f3; background:#fff}
+.rd-input span {flex:1; height:38px; border-radius:19px; background:#f2f3f5; color:#9aa0a8; font-size:14px; display:flex; align-items:center; padding:0 15px}
+.rd-input i {width:30px; height:30px; color:#c9ced4}
+.rd-input i svg {width:30px; height:30px}
+.rd-dm-row {display:flex; align-items:center; gap:12px; width:100%; padding:12px 18px; text-align:left}
+.rd-dm-row:active {background:#f7f8fa}
+.rd-dm-row .mid {flex:1; min-width:0; display:flex; flex-direction:column; gap:3px}
+.rd-dm-row b {font-size:15.5px}
+.rd-dm-row .prev {font-size:14px; color:#7b828b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.rd-dm-row time {align-self:flex-start; margin-top:4px; font-size:12px; color:#a3a9b1}
+.rd-msgs {padding:8px 14px 18px; display:flex; flex-direction:column}
+.rd-day {align-self:center; margin:8px 0 14px; padding:4px 12px; border-radius:12px; background:#f2f3f5; color:#7b828b; font-size:12px}
+.rd-msg {display:flex; align-items:flex-start; gap:8px; margin-top:12px; max-width:100%}
+.rd-msg.cont {margin-top:4px}
+.rd-msg.me {justify-content:flex-end}
+.rd-av-gap {flex:none; width:30px}
+.rd-bubble {max-width:252px; padding:9px 13px; border-radius:18px; background:#f1f3f5; font-size:15px; line-height:1.45; word-break:keep-all; overflow-wrap:break-word}
+.rd-msg.me .rd-bubble {background:#1f2329; color:#fff}
+.rd-profile {display:flex; align-items:center; gap:16px; padding:10px 20px 18px}
+.rd-profile-info {display:flex; flex-direction:column; gap:3px; min-width:0}
+.rd-profile-info b {font-size:19px; font-weight:800}
+.rd-sub {font-size:13px; color:#868e96}
+.rd-profile-info p {margin:4px 0 0; font-size:14px; color:#3d4249}
+.rd-stats {display:flex; margin:0 18px 6px; border-radius:12px; background:#f6f7f9}
+.rd-stats span {flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:12px 0; font-size:12px; color:#7b828b}
+.rd-stats b {font-size:17px; color:#15171a}
+.rd-sec {margin:18px 18px 4px; font-size:15px; font-weight:800}
+
+/* ── 한국어 공부 앱 ── */
+.ic-study {background:linear-gradient(150deg,#22c3a6,#0f8f7e); color:#fff}
+.ic-study .st-glyph {font:800 31px/1 "Apple SD Gothic Neo","Noto Sans KR",sans-serif; letter-spacing:-.02em}
+.app-study, .app-study .vw {background:#fff; color:#17201e}
+.st-root {display:flex; flex-direction:column}
+.st-body {flex:1; min-height:0; position:relative}
+.st-view {position:absolute; inset:0; display:flex; flex-direction:column}
+.st-top {flex:none; height:100px; padding:54px 18px 0; display:flex; align-items:center; justify-content:space-between}
+.st-brand {display:flex; align-items:center; gap:8px}
+.st-brand i {width:28px; height:28px; border-radius:8px; background:#12a594; color:#fff; display:grid; place-items:center; font:800 normal 15px/1 "Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.st-brand b {font-size:19px; font-weight:800; letter-spacing:-.02em}
+.st-streak {display:flex; align-items:center; gap:4px; color:#ff8a1f; font-weight:800; font-size:16px}
+.st-streak svg {width:20px; height:20px; fill:currentColor}
+.st-hero {margin:6px 18px 14px; padding:18px; border-radius:18px; background:#fff6ec; display:flex; flex-direction:column; gap:2px}
+.st-big {font-size:40px; font-weight:900; color:#ff8a1f; letter-spacing:-.02em; line-height:1}
+.st-hero > span {font-size:14px; color:#9b6a3c; font-weight:600}
+.st-goal {display:flex; align-items:center; gap:8px; margin-top:12px; font-size:13px; color:#5d4a37}
+.st-ring {width:24px; height:24px; border-radius:50%; background:#12a594; color:#fff; display:grid; place-items:center}
+.st-ring svg {width:15px; height:15px; stroke-width:3}
+.st-unit {margin:0 18px; padding:18px; border-radius:18px; background:#12a594; color:#fff; display:flex; flex-direction:column; gap:4px}
+.st-unit-no {font-size:12px; font-weight:700; opacity:.8; letter-spacing:.04em; text-transform:uppercase}
+.st-unit-ko {font-size:26px; font-weight:800; letter-spacing:-.02em}
+.st-unit-en {font-size:14px; opacity:.9}
+.st-progress {height:8px; border-radius:4px; background:#ffffff40; margin-top:10px; overflow:hidden}
+.st-progress i {display:block; height:100%; background:#fff; border-radius:4px}
+.st-unit-count {font-size:12px; opacity:.85}
+.st-next {display:flex; flex-direction:column; gap:1px; margin-top:8px; font-size:12px}
+.st-next span {opacity:.75}
+.st-next b {font-size:14px}
+.st-btn {align-self:flex-start; margin-top:12px; padding:9px 18px; border-radius:12px; background:#fff; color:#0f8f7e; font-weight:800; font-size:14px; box-shadow:0 3px 0 #0b6f62}
+.st-path {padding:18px 18px 28px}
+.st-path h3, .st-h {margin:0 0 10px; font-size:15px; font-weight:800}
+.st-h {padding:0 18px; margin-top:4px}
+.st-node {display:flex; align-items:center; gap:12px; padding:9px 0; position:relative}
+.st-node:not(:last-child):after {content:""; position:absolute; left:17px; top:44px; bottom:-10px; width:2px; background:#e3ebe9}
+.st-dot {flex:none; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:#12a594; color:#fff}
+.st-dot svg {width:18px; height:18px; stroke-width:2.6}
+.st-node.current .st-dot {background:#fff; box-shadow:inset 0 0 0 4px #12a594}
+.st-node.locked .st-dot {background:#eef2f1; color:#a7b3b0}
+.st-node-txt {display:flex; flex-direction:column; gap:1px}
+.st-node-txt b {font-size:15px}
+.st-node-txt span {font-size:13px; color:#6b7775}
+.st-node-txt em {font-style:normal; font-size:12px; color:#12a594; font-weight:600}
+.st-node.locked .st-node-txt {opacity:.55}
+.st-word {margin:0 18px 10px; padding:14px 16px; border-radius:16px; border:1.5px solid #e6eceb; display:flex; flex-direction:column; gap:2px}
+.st-word-head {display:flex; align-items:center; justify-content:space-between}
+.st-word-head b {font-size:22px; font-weight:800; letter-spacing:-.02em}
+.st-say {color:#12a594}
+.st-say svg {width:22px; height:22px; stroke-width:2}
+.st-rom {font-size:13px; color:#8a9694; font-style:italic}
+.st-mean {margin:4px 0 0; font-size:14.5px; color:#2e3a38}
+.st-note {display:flex; align-items:flex-start; gap:6px; margin-top:8px; padding:8px 10px; border-radius:10px; background:#fff8e6; color:#7a5c17; font-size:13px; line-height:1.4}
+.st-note svg {flex:none; width:15px; height:15px; margin-top:1px; stroke-width:2}
+.st-mis {margin:0 18px 10px; padding:13px 16px; border-radius:16px; background:#f6f8f8; display:grid; grid-template-columns:1fr auto; gap:3px 10px; align-items:center}
+.st-pair {display:flex; align-items:center; gap:8px; font-size:17px}
+.st-wrong {color:#e5484d; text-decoration-thickness:2px}
+.st-pair i {font-style:normal; color:#a7b3b0}
+.st-right {color:#0f8f7e}
+.st-mis-en {grid-column:1; font-size:13px; color:#6b7775}
+.st-count {grid-column:2; grid-row:1 / span 2; font-style:normal; font-weight:800; color:#e5484d; font-size:15px}
+.st-tabs {flex:none; height:84px; display:flex; justify-content:space-around; align-items:flex-start; padding-top:9px; border-top:1px solid #edf1f0; background:#fff}
+.st-tab {display:flex; flex-direction:column; align-items:center; gap:3px; width:84px; color:#a3aeac; font-size:11px; font-weight:700}
+.st-tab svg {width:25px; height:25px; stroke-width:1.9}
+.st-tab.on {color:#12a594}
