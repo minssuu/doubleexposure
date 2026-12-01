@@ -20,7 +20,7 @@ window.STORY = {
       items: [
         {id:"room-photos", name:"네컷사진", x:23, y:36, title:"유정의 인생네컷", pages:["./assets/items/yujeong-strip.webp"]},
         {id:"room-album", sound:"leather", name:"앨범", x:75, y:21, title:"유정의 앨범", book:true, pages:["./assets/items/yujeong-album-1.webp", "./assets/items/yujeong-album-2.webp"]},
-        {id:"room-diary", sound:"leather", name:"일기장", x:53, y:40, title:"유정의 일기장", book:true, pages:["./assets/items/yujeong-diary-1.webp", "./assets/items/yujeong-diary-2.webp", "./assets/items/yujeong-diary-3.webp", "./assets/items/yujeong-diary-4.webp", "./assets/items/yujeong-diary-5.webp", "./assets/items/yujeong-diary-6.webp", "./assets/items/yujeong-diary-7.webp", "./assets/items/yujeong-diary-8.webp"]},
+        {id:"room-diary", sound:"leather", name:"일기장", x:53, y:40, title:"유정의 일기장", book:true, pages:["./assets/items/yujeong-diary-1.webp", "./assets/items/yujeong-diary-2.webp", "./assets/items/yujeong-diary-3.webp?v=2", "./assets/items/yujeong-diary-4.webp", "./assets/items/yujeong-diary-5.webp", "./assets/items/yujeong-diary-6.webp", "./assets/items/yujeong-diary-7.webp?v=2", "./assets/items/yujeong-diary-8.webp"]},
         {id:"room-phone", name:"핸드폰", x:15.5, y:58}
       ]
     },
@@ -29,7 +29,7 @@ window.STORY = {
       card: "./assets/img/case-card.webp", image: "./assets/img/case.webp",
       description: "겨울옷과 소지품이 담긴 정현의 열린 여행 가방", width:1080, height:1920,
       items: [
-        {id:"case-diary", sound:"leather", name:"일기장", x:23, y:64, title:"정현의 일기장", book:true, pages:["./assets/items/jen-diary-1.webp", "./assets/items/jen-diary-2.webp", "./assets/items/jen-diary-3.webp", "./assets/items/jen-diary-4.webp", "./assets/items/jen-diary-5.webp", "./assets/items/jen-diary-6.webp", "./assets/items/jen-diary-7.webp", "./assets/items/jen-diary-8.webp", "./assets/items/jen-diary-9.webp", "./assets/items/jen-diary-10.webp", "./assets/items/jen-diary-11.webp", "./assets/items/jen-diary-12.webp", "./assets/items/jen-diary-13.webp"]},
+        {id:"case-diary", sound:"leather", name:"일기장", x:23, y:64, title:"정현의 일기장", book:true, pages:["./assets/items/jen-diary-1.webp?v=2", "./assets/items/jen-diary-2.webp?v=2", "./assets/items/jen-diary-3.webp", "./assets/items/jen-diary-4.webp", "./assets/items/jen-diary-5.webp", "./assets/items/jen-diary-6.webp?v=2", "./assets/items/jen-diary-7.webp", "./assets/items/jen-diary-8.webp", "./assets/items/jen-diary-9.webp", "./assets/items/jen-diary-10.webp", "./assets/items/jen-diary-11.webp?v=2", "./assets/items/jen-diary-12.webp", "./assets/items/jen-diary-13.webp"]},
         {id:"case-phone", name:"핸드폰", x:71, y:62},
         {id:"case-photo", name:"오래된 사진", x:49, y:76, title:"오래된 사진", pages:["./assets/items/jen-old-photo.webp"], back:"./assets/items/jen-old-photo-back.webp"},
         {id:"case-passport", sound:"leather", name:"여권", x:76, y:79, title:"정현의 여권", pages:["./assets/items/jen-passport.webp"]}
