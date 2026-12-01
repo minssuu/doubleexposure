@@ -190,7 +190,13 @@
   let busy = false;
   const lyricView = createLyricsView($("lyric-area"),audio,reduced,motion,() => playAudio());
   // 인물 핸드폰 (content/phones.js에 내용이 있는 소품만 열립니다)
-  const phone = createPhone({frame:$("frame"), motion, play, reduced, onRequestClose:() => back(), sfx:name => sound.fx(name)});
+  // 폰에서 통화 녹음을 듣는 동안에는 배경음악을 멈췄다가, 녹음이 끝나면 이어서 틉니다.
+  let musicBeforeVoice = false;
+  const phone = createPhone({frame:$("frame"), motion, play, reduced, onRequestClose:() => back(), sfx:name => sound.fx(name),
+    onVoice:on => {
+      if (on) { musicBeforeVoice = musicBeforeVoice || (!audio.paused && !audio.ended); if (!audio.paused) audio.pause(); }
+      else { const resume = musicBeforeVoice; musicBeforeVoice = false; if (resume && audio.paused) playAudio(); }
+    }});
   let phoneOrigin = null;
   // 소품 크게 보기 (일기장·앨범은 책장 넘기기)
   const viewer = createViewer({frame:$("frame"), motion, play, reduced, onPage:() => sound.page(), onOpen:item => item.sound && sound.fx(item.sound), onRequestClose:() => back()});

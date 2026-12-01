@@ -1,10 +1,11 @@
 "use strict";
 /* 인물 핸드폰: 잠금화면 → (암호) → 홈화면 → 앱.
    화면은 실제 아이폰 크기(390×844)로 그린 뒤 기기 크기에 맞춰 통째로 줄입니다. */
-function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => {}}) {
+function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => {}, onVoice = () => {}}) {
   const W = 390, H = 844;
   const data = window.PHONES || {};
   const unlocked = new Set();
+  const dmOpened = new Set();
   const T = {
     ko: {swipe:"위로 쓸어올려서 열기", enter:"암호 입력", emergency:"비상", cancel:"취소", del:"삭제", search:"검색",
       phone:"전화", messages:"메시지", camera:"카메라", photos:"사진", recents:"최근 기록", all:"전체", missed:"부재중",
@@ -12,14 +13,18 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
       albums:"앨범", read:"읽음", delivered:"전송됨", chats:"채팅", friends:"친구", openchat:"오픈채팅", shopping:"쇼핑",
       more:"더보기", input:"메시지 입력", imsg:"iMessage", select:"선택", edit:"편집", photo:"사진", close:"휴대폰 내려놓기",
       home:"홈으로", back:"뒤로", photoCount:n => "사진 " + n + "장", noPhotos:"사진 없음", requests:"요청", note:"메모",
-      seen:"읽음", today:"오늘", active:"활동 중", dial:"통화", unlocking:"잠금 해제됨", hint:"힌트"},
+      seen:"읽음", today:"오늘", active:"활동 중", dial:"통화", unlocking:"잠금 해제됨", hint:"힌트",
+      callIn:"수신 전화", callOut:"발신 전화", callMissed:"부재중 전화", recording:"통화 녹음", noAnswer:"응답 없음", mobile:"휴대전화",
+      msgBtn:"메시지", callBtn:"통화", videoBtn:"영상", mailBtn:"메일"},
     en: {swipe:"Swipe up to open", enter:"Enter Passcode", emergency:"Emergency", cancel:"Cancel", del:"Delete", search:"Search",
       phone:"Phone", messages:"Messages", camera:"Camera", photos:"Photos", recents:"Recents", all:"All", missed:"Missed",
       fav:"Favorites", contacts:"Contacts", keypad:"Keypad", voicemail:"Voicemail", library:"Library", foryou:"For You",
       albums:"Albums", read:"Read", delivered:"Delivered", chats:"Chats", friends:"Friends", openchat:"Open Chat", shopping:"Shopping",
       more:"More", input:"Message...", imsg:"iMessage", select:"Select", edit:"Edit", photo:"Photo", close:"Put the phone down",
       home:"Home", back:"Back", photoCount:n => n + " Photos", noPhotos:"No Photos", requests:"Requests", note:"Note",
-      seen:"Seen", today:"Today", active:"Active now", dial:"Call", unlocking:"Unlocked", hint:"Hint"}
+      seen:"Seen", today:"Today", active:"Active now", dial:"Call", unlocking:"Unlocked", hint:"Hint",
+      callIn:"Incoming Call", callOut:"Outgoing Call", callMissed:"Missed Call", recording:"Call Recording", noAnswer:"No Answer", mobile:"mobile",
+      msgBtn:"message", callBtn:"call", videoBtn:"video", mailBtn:"mail"}
   };
   const ns = "http://www.w3.org/2000/svg";
   const ICON = {
@@ -240,7 +245,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
       if (event.target.closest(".cd-cancel")) { sfx("key"); if (code) { code = code.slice(0, -1); paintDots(); } else relock(); }
       if (event.target.closest(".cd-emergency") && hintText) {
         hint.getAnimations().forEach(a => a.cancel());
-        hint.animate([{opacity:0, filter:"blur(4px)"},{opacity:.78, filter:"blur(0)", offset:.12},{opacity:.78, filter:"blur(0)", offset:.8},{opacity:0, filter:"blur(3px)"}], {duration:4000, easing:"ease-in-out"});
+        hint.animate([{opacity:0, scale:.92},{opacity:.85, scale:1, offset:.035},{opacity:.85, scale:1, offset:.82},{opacity:0, scale:1}], {duration:4000, easing:"linear"});
       }
     });
     return view;
@@ -286,7 +291,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
     const badges = {
       messenger: unreadOf(conf.messenger?.chats),
       messages: unreadOf(conf.messages?.threads),
-      phone: (conf.calls || []).filter(c => c.kind === "missed").reduce((s, c) => s + (c.count || 1), 0)
+      phone: (conf.calls || []).filter(c => c.kind === "missed" && !c.seen).reduce((s, c) => s + (c.count || 1), 0)
     };
     const makeApp = (key, label = true) => {
       const button = h("button","hm-app");
@@ -451,6 +456,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
     if (!openApp) return;
     const {win, icon} = openApp;
     openApp = null;
+    stopVoice();
     state = "home";
     sfx("swipe");
     setBar("light");
@@ -484,6 +490,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
   function popView(win) {
     if (win.stack.length < 2) return false;
     const view = win.stack.pop(), prev = win.stack.at(-1);
+    if (voice && view.contains(view.querySelector(".cdt-rec"))) stopVoice();
     prev.hidden = false;
     sfx("swipe");
     updateBar();
@@ -652,17 +659,26 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
     mine.append(avatar({name:me.name, avatar:me.avatar},"kakao"), mineMid);
     if (me.music) mine.append(kakaoMusicPill(me.music));
     mine.addEventListener("click", () => win.pushView(kakaoProfile(win, me), true, {view:"kprofile"}));
-    scroll.append(mine, t("div","kk-sec","친구 " + (m.friends || []).length));
-    for (const f of m.friends || []) {
-      const row = h("div","kk-friend");
-      const mid = h("span","mid");
-      mid.append(t("b","",f.name));
-      if (f.status) mid.append(t("span","st",f.status));
-      row.append(avatar({name:f.name, avatar:f.avatar},"kakao"), mid);
-      if (f.music) row.append(kakaoMusicPill(f.music));
-      scroll.append(row);
+    const friends = m.friends || [];
+    const favs = friends.filter(f => f.favorite);
+    scroll.append(mine);
+    // 즐겨찾기(친한 친구)는 친구 목록 위에 따로 모아 보여 줍니다.
+    if (favs.length) {
+      scroll.append(t("div","kk-sec","즐겨찾기 " + favs.length));
+      for (const f of favs) scroll.append(kakaoFriendRow(f));
     }
+    scroll.append(t("div","kk-sec","친구 " + friends.length));
+    for (const f of friends.filter(f => !f.favorite)) scroll.append(kakaoFriendRow(f));
     return scroll;
+  }
+  function kakaoFriendRow(f) {
+    const row = h("div","kk-friend");
+    const mid = h("span","mid");
+    mid.append(t("b","",f.name));
+    if (f.status) mid.append(t("span","st",f.status));
+    row.append(avatar({name:f.name, avatar:f.avatar},"kakao"), mid);
+    if (f.music) row.append(kakaoMusicPill(f.music));
+    return row;
   }
   function kakaoMusicPill(text) {
     const pill = h("span","kk-music", '<svg viewBox="0 0 16 16"><path d="M6 3v7.3A2.3 2.3 0 1 0 7.5 12V5.5l5-1.3v4.6A2.3 2.3 0 1 0 14 11V2z"/></svg>');
@@ -684,13 +700,33 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
     if (me.music) center.append(kakaoMusicPill(me.music));
     const av = avatar({name:me.name, avatar:me.avatar},"kakao");
     av.classList.add("kp-av");
-    center.append(av, t("b","kp-name",me.name || ""));
+    const big = me.avatarFull || me.avatar;
+    if (big) {
+      const open = h("button","kp-avbtn");
+      open.setAttribute("aria-label","프로필 사진 크게 보기");
+      open.addEventListener("click", () => win.pushView(kakaoPhoto(win, big), true, {view:"kphoto"}));
+      open.append(av);
+      center.append(open);
+    } else center.append(av);
+    center.append(t("b","kp-name",me.name || ""));
     if (me.status) center.append(t("p","kp-status",me.status));
     const actions = h("div","kp-actions");
     for (const [icon, label] of [[svg("bubble"),"나와의 채팅"],['<svg viewBox="0 0 24 24" class="ln"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',"프로필 편집"],['<svg viewBox="0 0 24 24" class="ln"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>',"스토리"]]) {
       const a = h("span","kp-act", icon); a.append(t("span","",label)); actions.append(a);
     }
     view.append(bg, h("div","kp-shade"), top, center, actions);
+    return view;
+  }
+  function kakaoPhoto(win, src) {
+    const view = h("div","vw kk-photo");
+    view.dataset.bar = "light";
+    const close = h("button","kp-close",'<svg viewBox="0 0 22 22" class="ln"><path d="M5 5l12 12M17 5 5 17"/></svg>');
+    close.setAttribute("aria-label", L.back);
+    close.addEventListener("click", () => win.popView());
+    const img = h("img");
+    img.src = src; img.alt = ""; img.decoding = "async";
+    img.addEventListener("click", () => win.popView());
+    view.append(img, close);
     return view;
   }
 
@@ -724,8 +760,10 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
     const dm = h("button","ig-dm", IG.dm);
     const unread = chats.filter(c => c.unread).length;
     if (unread) dm.append(t("em","badge",String(unread)));
+    // 한 번 눌러 보기 전까지 깜빡여서 DM을 열어 보게 합니다.
+    if (!dmOpened.has(phoneId)) dm.classList.add("nudge");
     dm.setAttribute("aria-label", L.messages);
-    dm.addEventListener("click", () => win.pushView(instaInbox(win, chats), true, {view:"inbox"}));
+    dm.addEventListener("click", () => { dmOpened.add(phoneId); dm.classList.remove("nudge"); win.pushView(instaInbox(win, chats), true, {view:"inbox"}); });
     head.append(user, h("span","ig-tools", IG.plus), dm, h("span","ig-tools", svg("menu")));
     const scroll = h("div","vw-scroll");
     const top = h("div","ig-ptop");
@@ -921,11 +959,15 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
     const list = h("div","call-list");
     const render = onlyMissed => {
       list.replaceChildren(...calls.filter(c => !onlyMissed || c.kind === "missed").map(c => {
-        const row = h("div","ios-row call-row " + c.kind);
+        const row = h("button","ios-row call-row " + c.kind);
         row.append(h("span","call-kind", c.kind === "out" ? svg("outCall") : ""));
         const mid = h("span","mid");
-        mid.append(t("b","", c.name + (c.count > 1 ? " (" + c.count + ")" : "")), t("span","prev",c.label || ""));
-        row.append(mid, t("time","",c.time || ""), h("span","call-info",svg("info")));
+        const name = h("b","", "");
+        name.append(document.createTextNode(pick(c,"name") + (c.count > 1 ? " (" + c.count + ")" : "")));
+        if (c.audio) name.append(h("i","call-rec",'<svg viewBox="0 0 16 16"><path d="M8 2.5a2.5 2.5 0 0 0-2.5 2.5v3a2.5 2.5 0 0 0 5 0V5A2.5 2.5 0 0 0 8 2.5zM3.8 7.6a4.2 4.2 0 0 0 8.4 0M8 11.8v2" class="ln"/></svg>'));
+        mid.append(name, t("span","prev",pick(c,"label") || L.mobile));
+        row.append(mid, t("time","",pick(c,"time") || ""), h("span","call-info",svg("info")));
+        row.addEventListener("click", () => win.pushView(callDetail(win, c), true, {view:"call", index:calls.indexOf(c)}));
         return row;
       }));
     };
@@ -948,6 +990,103 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
     });
     view.append(top, scroll, tabs);
     win.pushView(view, false);
+  }
+
+  // 통화 상세: 날짜별 통화 내역 + (있으면) 통화 녹음 재생
+  function callDetail(win, c) {
+    const view = h("div","vw call-detail");
+    view.dataset.bar = "dark";
+    const bar = navBar(win, undefined, {backText:L.recents, cls:"cd-bar"});
+    const scroll = h("div","vw-scroll");
+    const hero = h("div","cdt-hero");
+    const av = avatar({name:pick(c,"name"), avatar:c.avatar},"ios");
+    hero.append(av, t("b","cdt-name",pick(c,"name")));
+    const acts = h("div","cdt-acts");
+    for (const [icon, label] of [[svg("bubble"),L.msgBtn],[svg("phone"),L.callBtn],['<svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="13" height="11" rx="3"/><path d="m16.5 10.5 5-3v9l-5-3z"/></svg>',L.videoBtn],['<svg viewBox="0 0 24 24" class="ln"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>',L.mailBtn]]) {
+      const a = h("span","cdt-act", icon); a.append(t("small","",label)); acts.append(a);
+    }
+    hero.append(acts);
+    const log = h("div","cdt-card cdt-log");
+    log.append(t("b","cdt-date",pick(c,"date") || pick(c,"time") || ""));
+    const entries = c.entries || [{clock:c.clock, kind:c.kind, duration:c.duration}];
+    for (const e of entries) {
+      const row = h("div","cdt-entry" + (e.kind === "missed" ? " missed" : ""));
+      const kind = e.kind === "out" ? L.callOut : e.kind === "missed" ? L.callMissed : L.callIn;
+      row.append(t("span","clk",pick(e,"clock") || ""), t("span","knd",kind), t("span","dur", e.kind === "missed" ? "" : pick(e,"duration") || ""));
+      log.append(row);
+    }
+    const mobile = h("div","cdt-card cdt-num");
+    mobile.append(t("small","",L.mobile), t("span","",c.number || ""));
+    scroll.append(hero, log);
+    if (c.audio) scroll.append(voicePlayer(c));
+    if (c.number) scroll.append(mobile);
+    view.append(bar, scroll);
+    return view;
+  }
+  // 통화 녹음 플레이어. 재생하는 동안 사이트 배경음악은 잠시 멈춥니다(onVoice).
+  let voice = null;
+  function stopVoice() {
+    if (!voice) return;
+    const v = voice;
+    voice = null;
+    v.audio.pause();
+    v.paint();
+    onVoice(false);
+  }
+  function fmtTime(sec) {
+    if (!isFinite(sec)) return "0:00";
+    sec = Math.max(0, Math.floor(sec));
+    return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+  }
+  function voicePlayer(c) {
+    const card = h("div","cdt-card cdt-rec");
+    const head = h("div","rec-head");
+    head.append(h("i","",'<svg viewBox="0 0 16 16"><path d="M8 2.5a2.5 2.5 0 0 0-2.5 2.5v3a2.5 2.5 0 0 0 5 0V5A2.5 2.5 0 0 0 8 2.5zM3.8 7.6a4.2 4.2 0 0 0 8.4 0M8 11.8v2" class="ln"/></svg>'), t("b","",L.recording));
+    if (c.recTitle) head.append(t("small","",pick(c,"recTitle")));
+    const audio = new Audio();
+    audio.preload = "metadata";
+    audio.src = c.audio;
+    const btn = h("button","rec-play");
+    btn.setAttribute("aria-label","재생");
+    const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>';
+    const ICON_PAUSE = '<svg viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>';
+    const range = h("input","rec-seek");
+    Object.assign(range, {type:"range", min:0, max:1000, step:1, value:0});
+    range.setAttribute("aria-label","재생 위치");
+    const cur = t("span","rec-cur","0:00"), left = t("span","rec-left","-" + fmtTime(c.seconds || 0));
+    const times = h("div","rec-times"); times.append(cur, left);
+    const paint = () => {
+      const playing = voice?.audio === audio && !audio.paused;
+      btn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+      card.classList.toggle("playing", playing);
+      const d = audio.duration || c.seconds || 0;
+      const p = d ? audio.currentTime / d : 0;
+      if (!range.dragging) range.value = String(Math.round(p * 1000));
+      range.style.setProperty("--filled", (p * 100).toFixed(2) + "%");
+      cur.textContent = fmtTime(audio.currentTime);
+      left.textContent = "-" + fmtTime(d - audio.currentTime);
+    };
+    paint();
+    btn.addEventListener("click", () => {
+      if (voice?.audio === audio && !audio.paused) { audio.pause(); return; }
+      if (voice && voice.audio !== audio) stopVoice();
+      voice = {audio, paint};
+      onVoice(true);
+      audio.play().catch(() => { voice = null; onVoice(false); paint(); });
+    });
+    for (const ev of ["play","pause","timeupdate","loadedmetadata","durationchange"]) audio.addEventListener(ev, paint);
+    audio.addEventListener("pause", () => { if (voice?.audio === audio && audio.paused) { voice = null; onVoice(false); paint(); } });
+    audio.addEventListener("ended", () => { audio.currentTime = 0; paint(); });
+    range.addEventListener("input", () => {
+      const d = audio.duration || c.seconds || 0;
+      if (d && audio.readyState >= 1) audio.currentTime = Number(range.value) / 1000 * d;
+      paint();
+    });
+    const row = h("div","rec-row");
+    const track = h("div","rec-track"); track.append(range, times);
+    row.append(btn, track);
+    card.append(head, row);
+    return card;
   }
 
   // ── 사진 ──
@@ -1489,6 +1628,8 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
       if (token.view === "inbox") { win.pushView(instaInbox(win, win.chats), false, token); continue; }
       if (token.view === "igposts") { win.pushView(instaPosts(win, conf.messenger.profile, token.index || 0), false, token); continue; }
       if (token.view === "kprofile") { win.pushView(kakaoProfile(win, conf.messenger.me || {}), false, token); continue; }
+      if (token.view === "kphoto") { const me = conf.messenger.me || {}; win.pushView(kakaoPhoto(win, me.avatarFull || me.avatar), false, token); continue; }
+      if (token.view === "call" && conf.calls?.[token.index]) { win.pushView(callDetail(win, conf.calls[token.index]), false, token); continue; }
       if (token.chat !== undefined && win.chats?.[token.chat]) {
         const chat = win.chats[token.chat];
         win.pushView(conf.messenger?.type === "instagram" ? instaThread(win, chat) : kakaoRoom(win, chat), false, token);
@@ -1508,6 +1649,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
   function toggleLang() {
     if (!screen) return;
     const snap = snapshot();
+    stopVoice();
     lang = lang === "en" ? "ko" : "en";
     populate();
     restore(snap);
@@ -1531,6 +1673,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
     return true;
   }
   function teardown() {
+    stopVoice();
     clearInterval(clockTimer);
     resizeObs?.disconnect();
     document.removeEventListener("keydown", onKey);
@@ -1542,6 +1685,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
   function close(animate = true) {
     if (!overlay) return;
     if (animate) sfx("lock");
+    stopVoice();
     const node = overlay, dev = device;
     clearInterval(clockTimer);
     resizeObs?.disconnect();

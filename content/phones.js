@@ -30,7 +30,7 @@
      disabledApps  ["phone","messages"]처럼 눌러도 안 열리게 할 앱
 
    ▸ 통화기록 calls
-     { name, kind:"in" | "out" | "missed", time, label, count }
+     { name, kind:"in" | "out" | "missed", time, label, count, date, entries:[{clock, kind, duration}], audio, seconds, seen, number }
 
    ▸ 사진첩 photos
      { title:"제목", src:"크게 볼 이미지", thumb:"목록용 작은 이미지", download:"저장용 원본", file:"저장될 파일 이름" }
@@ -52,7 +52,7 @@ window.PHONES = {
     wallpaper: "./assets/phone/yujeong-home.webp",       // 홈화면 배경 (없으면 기본 그라데이션)
     wallpaperTone: ["#2b1b3f", "#a93a86", "#2aa9a5"],
     widget: {top: "2018년", big: "12월 24일", title: "내일", lines: ["성당 미사"]},
-    disabledApps: ["phone", "messages"],   // 눌러도 열리지 않는 앱
+    disabledApps: ["messages"],   // 눌러도 열리지 않는 앱
     extraApps: ["radar"],      // 홈화면에 더 들어가는 앱
     // 레이더: 커뮤니티 앱. posts=커뮤니티 글, dms=1:1 대화(me:true가 유정), myPosts=내 정보 탭의 작성한 글(private:true면 '나만 보기')
     // 본문/댓글에서 **굵게** 쓰면 굵은 글씨. 댓글 op:true면 '글쓴이' 표시, nick이 null이면 글쓴이 이름으로.
@@ -617,9 +617,9 @@ window.PHONES = {
     messenger: {
       // 카톡 첫 탭(친구). me = 유정 프로필(누르면 크게 열림), friends = 친구 목록(눌러도 안 열림)
       // avatar 없으면 기본 프사(아빵이·어마마마·김지은·한소라는 아래 profiles 사진을 씀). background = 유정 프로필 배경
-      me: {"name": "강유정", "status": "급한 건 전화ㄱ", "music": "Love On Top - Beyoncé", "avatar": "./assets/phone/profiles/yujeong.webp", "background": "./assets/phone/profiles/yujeong-bg.webp"},
+      me: {"name": "강유정", "status": "급한 건 전화ㄱ", "music": "Love On Top - Beyoncé", "avatar": "./assets/phone/profiles/yujeong.webp", "avatarFull": "./assets/phone/profiles/yujeong-full.webp", "background": "./assets/phone/profiles/yujeong-bg.webp"},
       friends: [
-        {"name": "우리애기❤️"},
+        {"name": "우리애기❤️", "favorite": true},
         {"name": "아빵이", "status": "건강이 최고다"},
         {"name": "어마마마", "status": "전화가 빨라요^^"},
         {"name": "김지은", "status": "서울 22~27", "music": "여행 - 볼빨간사춘기"},
@@ -876,8 +876,29 @@ window.PHONES = {
       ]
     },
     messages: {threads: []},
+    // 통화 기록 (최신이 위). time=목록 오른쪽 표시, date=상세 화면 날짜, entries=그날 통화 내역(clock 시각, duration 통화 시간)
+    // audio가 있으면 상세 화면에 '통화 녹음' 플레이어가 붙음. seen:true인 부재중은 앱 아이콘 빨간 숫자에서 빠짐.
     calls: [
-      {name: "어마마마", kind: "missed", time: "", label: "휴대전화"}
+      {name: "어마마마", kind: "missed", count: 2, time: "오후 7:48", label: "휴대전화", date: "2018년 12월 24일 월요일",
+        entries: [{clock: "오후 7:48", kind: "missed"}, {clock: "오후 7:46", kind: "missed"}]},
+      {name: "아빵이", kind: "out", time: "오후 3:20", label: "휴대전화", date: "2018년 12월 24일 월요일",
+        entries: [{clock: "오후 3:20", kind: "out", duration: "1분 2초"}]},
+      {name: "우리애기❤️", kind: "in", time: "오후 1:07", label: "휴대전화", date: "2018년 12월 24일 월요일",
+        entries: [{clock: "오후 1:07", kind: "in", duration: "51초"}],
+        audio: "./assets/audio/calls/yujeong-baby.mp3", seconds: 51},
+      {name: "한소라", kind: "out", time: "어제", label: "휴대전화", date: "2018년 12월 23일 일요일",
+        entries: [{clock: "오후 11:46", kind: "out", duration: "52초"}],
+        audio: "./assets/audio/calls/yujeong-sora.mp3", seconds: 52},
+      {name: "정다희 선배", kind: "missed", seen: true, time: "토요일", label: "휴대전화", date: "2018년 12월 22일 토요일",
+        entries: [{clock: "오후 2:13", kind: "missed"}]},
+      {name: "최민경 대리", kind: "in", time: "금요일", label: "휴대전화", date: "2018년 12월 21일 금요일",
+        entries: [{clock: "오후 5:52", kind: "in", duration: "3분 40초"}]},
+      {name: "은채쌤💇🏻‍♀️", kind: "in", time: "2018. 12. 15.", label: "휴대전화", date: "2018년 12월 15일 토요일",
+        entries: [{clock: "오전 11:02", kind: "in", duration: "48초"}]},
+      {name: "우리애기❤️", kind: "out", time: "2018. 12. 8.", label: "휴대전화", date: "2018년 12월 8일 토요일",
+        entries: [{clock: "오후 11:18", kind: "out", duration: "41초"}]},
+      {name: "작은고모", kind: "in", time: "2018. 12. 2.", label: "휴대전화", date: "2018년 12월 2일 일요일",
+        entries: [{clock: "오후 7:30", kind: "in", duration: "7분 12초"}]}
     ],
     photos: [
       {title:"눈물", src:"./assets/phone/gallery/yujeong-tears.webp", thumb:"./assets/phone/gallery/yujeong-tears-thumb.webp", download:"./assets/phone/gallery/yujeong-tears.jpg", file:"강유정_눈물.jpg"},
@@ -915,7 +936,7 @@ window.PHONES = {
     wallpaper: null,           // 홈화면 배경 이미지를 받으면 여기에 경로
     wallpaperTone: ["#2a2324", "#b06a47", "#4d5e7c"],
     widget: {top: "MONDAY", topKo: "월요일", big: "24", title: "Tomorrow", titleKo: "내일", lines: ["Christmas Day"], linesKo: ["크리스마스"]},
-    disabledApps: ["phone"],
+    disabledApps: [],
     extraApps: ["study"],
     // 한국어 공부 앱. ...Ko 항목은 '번역' 버튼을 눌렀을 때 보이는 한국어.
     study: {
@@ -1630,7 +1651,36 @@ window.PHONES = {
         }
       ]
     },
-    calls: [],
+    // 통화 기록. ...Ko 항목은 '번역' 버튼을 눌렀을 때 보이는 한국어. 미국 번호는 영화용 가짜 번호(555-01xx).
+    calls: [
+      {name: "Mom", nameKo: "엄마", kind: "in", time: "11:40 AM", timeKo: "오전 11:40", label: "mobile", labelKo: "휴대전화",
+        date: "Monday, December 24, 2018", dateKo: "2018년 12월 24일 월요일", number: "+1 (612) 555-0148",
+        entries: [{clock: "11:40 AM", clockKo: "오전 11:40", kind: "in", duration: "1 min 21 sec", durationKo: "1분 21초"}],
+        audio: "./assets/audio/calls/jen-mom.mp3", seconds: 81},
+      {name: "Nora Reyes", nameKo: "노라 레이즈", kind: "in", time: "Yesterday", timeKo: "어제", label: "mobile", labelKo: "휴대전화",
+        date: "Sunday, December 23, 2018", dateKo: "2018년 12월 23일 일요일", number: "+1 (612) 555-0176",
+        entries: [{clock: "10:26 AM", clockKo: "오전 10:26", kind: "in", duration: "48 sec", durationKo: "48초"}],
+        audio: "./assets/audio/calls/jen-nora.mp3", seconds: 48},
+      {name: "Dad", nameKo: "아빠", kind: "out", time: "Saturday", timeKo: "토요일", label: "mobile", labelKo: "휴대전화",
+        date: "Saturday, December 22, 2018", dateKo: "2018년 12월 22일 토요일", number: "+1 (612) 555-0139",
+        entries: [{clock: "5:12 PM", clockKo: "오후 5:12", kind: "out", duration: "36 sec", durationKo: "36초"}],
+        audio: "./assets/audio/calls/jen-dad.mp3", seconds: 36},
+      {name: "Dad", nameKo: "아빠", kind: "in", time: "Friday", timeKo: "금요일", label: "mobile", labelKo: "휴대전화",
+        date: "Friday, December 21, 2018", dateKo: "2018년 12월 21일 금요일", number: "+1 (612) 555-0139",
+        entries: [{clock: "5:58 AM", clockKo: "오전 5:58", kind: "in", duration: "14 sec", durationKo: "14초"}]},
+      {name: "Claire Morgan", kind: "out", time: "Thursday", timeKo: "목요일", label: "work", labelKo: "직장",
+        date: "Thursday, December 20, 2018", dateKo: "2018년 12월 20일 목요일", number: "+1 (612) 555-0112",
+        entries: [{clock: "2:31 PM", clockKo: "오후 2:31", kind: "out", duration: "6 min 14 sec", durationKo: "6분 14초"}]},
+      {name: "Tess Miller", nameKo: "테스 밀러", kind: "missed", seen: true, time: "Wednesday", timeKo: "수요일", label: "mobile", labelKo: "휴대전화",
+        date: "Wednesday, December 19, 2018", dateKo: "2018년 12월 19일 수요일", number: "+1 (651) 555-0190",
+        entries: [{clock: "12:05 PM", clockKo: "오후 12:05", kind: "missed"}]},
+      {name: "Mom", nameKo: "엄마", kind: "out", time: "12/9/18", timeKo: "2018. 12. 9.", label: "mobile", labelKo: "휴대전화",
+        date: "Sunday, December 9, 2018", dateKo: "2018년 12월 9일 일요일", number: "+1 (612) 555-0148",
+        entries: [{clock: "7:52 PM", clockKo: "오후 7:52", kind: "out", duration: "12 min 40 sec", durationKo: "12분 40초"}]},
+      {name: "Mom", nameKo: "엄마", kind: "out", time: "12/25/17", timeKo: "2017. 12. 25.", label: "mobile", labelKo: "휴대전화",
+        date: "Monday, December 25, 2017", dateKo: "2017년 12월 25일 월요일", number: "+1 (612) 555-0148",
+        entries: [{clock: "2:18 PM", clockKo: "오후 2:18", kind: "out", duration: "9 min 5 sec", durationKo: "9분 5초"}]}
+    ],
     photos: [
       {title:"눈물", titleEn:"Tears", src:"./assets/phone/gallery/jen-tears.webp", thumb:"./assets/phone/gallery/jen-tears-thumb.webp", download:"./assets/phone/gallery/jen-tears.jpg", file:"이정현_눈물.jpg"},
       {title:"마주칠때", titleEn:"Eye contact", src:"./assets/phone/gallery/jen-glance.webp", thumb:"./assets/phone/gallery/jen-glance-thumb.webp", download:"./assets/phone/gallery/jen-glance.jpg", file:"이정현_마주칠때.jpg"},
