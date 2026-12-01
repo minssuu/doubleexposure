@@ -641,3 +641,15 @@ button.call-row {text-align:left; color:inherit; font:inherit}
 .rec-seek::-moz-range-thumb {width:12px; height:12px; border-radius:50%; background:#3a3a3c; border:0}
 .rec-times {display:flex; justify-content:space-between; font-size:12px; color:#8e8e93; font-variant-numeric:tabular-nums; margin-top:2px}
 .cdt-rec.playing .rec-head i svg {animation:igNudge 1.2s ease-in-out infinite}
+
+/* 통화 녹음 자막 */
+.rec-subs {position:relative; margin:14px -16px -12px; padding:46px 16px; height:250px; overflow-y:auto; scrollbar-width:none; border-top:.5px solid #e5e5ea; display:flex; flex-direction:column; gap:10px;
+  -webkit-mask-image:linear-gradient(transparent, #000 22%, #000 78%, transparent); mask-image:linear-gradient(transparent, #000 22%, #000 78%, transparent)}
+.rec-subs::-webkit-scrollbar {display:none}
+.rec-sub {display:grid; gap:2px; text-align:left; color:#000; opacity:.32; transition:opacity .35s, transform .35s; transform-origin:left center; font:inherit}
+.rec-sub b {font-size:11.5px; font-weight:600; color:#8e8e93; letter-spacing:.01em}
+.rec-sub span {font-size:16px; line-height:1.35; font-weight:500}
+.rec-sub.past {opacity:.42}
+.rec-sub.on {opacity:1; transform:scale(1.02)}
+.rec-sub.on b {color:var(--blue)}
+.rec-sub.on span {font-weight:600}

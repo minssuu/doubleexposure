@@ -1055,7 +1055,37 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
     range.setAttribute("aria-label","재생 위치");
     const cur = t("span","rec-cur","0:00"), left = t("span","rec-left","-" + fmtTime(c.seconds || 0));
     const times = h("div","rec-times"); times.append(cur, left);
+    // 자막: 지금 말하는 줄을 진하게, 자막 칸 안에서 가운데로 스크롤. 줄을 누르면 그 대사부터 재생.
+    const subs = c.subs || [];
+    const subBox = subs.length ? h("div","rec-subs") : null;
+    const subRows = subs.map(sub => {
+      const row = h("button","rec-sub");
+      row.append(t("b","",pick(sub,"who") || ""), t("span","",pick(sub,"text") || ""));
+      row.addEventListener("click", () => {
+        if (audio.readyState >= 1) audio.currentTime = sub.t + .02;
+        else audio.addEventListener("loadedmetadata", () => { audio.currentTime = sub.t + .02; }, {once:true});
+        if (!(voice?.audio === audio && !audio.paused)) btn.click();
+        paint();
+      });
+      subBox.append(row);
+      return row;
+    });
+    let activeSub = -2;
+    const paintSubs = () => {
+      if (!subBox) return;
+      const now = audio.currentTime;
+      const started = now > 0 || (voice?.audio === audio);
+      let k = -1;
+      if (started) for (let n = 0; n < subs.length; n++) if (subs[n].t <= now + .05) k = n;
+      if (k === activeSub) return;
+      activeSub = k;
+      subRows.forEach((row, n) => { row.classList.toggle("on", n === k); row.classList.toggle("past", n < k); });
+      const row = subRows[Math.max(0, k)];
+      const top = row.offsetTop - subBox.clientHeight / 2 + row.offsetHeight / 2;
+      subBox.scrollTo({top:Math.max(0, top), behavior:reduced.matches || k < 0 ? "auto" : "smooth"});
+    };
     const paint = () => {
+      paintSubs();
       const playing = voice?.audio === audio && !audio.paused;
       btn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
       card.classList.toggle("playing", playing);
@@ -1086,6 +1116,7 @@ function createPhone({frame, motion, play, reduced, onRequestClose, sfx = () => 
     const track = h("div","rec-track"); track.append(range, times);
     row.append(btn, track);
     card.append(head, row);
+    if (subBox) card.append(subBox);
     return card;
   }
 

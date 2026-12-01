@@ -30,7 +30,8 @@
      disabledApps  ["phone","messages"]처럼 눌러도 안 열리게 할 앱
 
    ▸ 통화기록 calls
-     { name, kind:"in" | "out" | "missed", time, label, count, date, entries:[{clock, kind, duration}], audio, seconds, seen, number }
+     { name, kind:"in" | "out" | "missed", time, label, count, date, entries:[{clock, kind, duration}], audio, seconds, seen, number,
+       subs:[{t:시작 초, who:"말한 사람", text:"대사", whoKo, textKo}] }  ← subs가 있으면 녹음 플레이어 아래 자막
 
    ▸ 사진첩 photos
      { title:"제목", src:"크게 볼 이미지", thumb:"목록용 작은 이미지", download:"저장용 원본", file:"저장될 파일 이름" }
@@ -1659,7 +1660,25 @@ window.PHONES = {
       {name: "Mom", nameKo: "엄마", kind: "in", time: "Thursday", timeKo: "목요일", label: "mobile", labelKo: "휴대전화",
         date: "Thursday, December 20, 2018", dateKo: "2018년 12월 20일 목요일", number: "+1 (612) 555-0148",
         entries: [{clock: "10:12 PM", clockKo: "오후 10:12", kind: "in", duration: "1 min 21 sec", durationKo: "1분 21초"}],
-        audio: "./assets/audio/calls/jen-mom.mp3", seconds: 81},
+        audio: "./assets/audio/calls/jen-mom.mp3", seconds: 81,
+        subs: [
+          {t: 0.7, who: "Jenny", whoKo: "정현", text: "Hey, Mom. What’s up?", textKo: "여보세요, 엄마. 무슨 일이에요?"},
+          {t: 2.36, who: "Kathy", whoKo: "캐시", text: "Hey, honey. Are you flying out tomorrow? Your dad wants to know what time he should pick you up.", textKo: "제니야, 내일 비행기 타지? 아빠가 몇 시에 데리러 가면 되냐는데."},
+          {t: 7.28, who: "Jenny", whoKo: "정현", text: "Oh, he doesn’t have to do that. I booked a cab. He’d have to leave the house at five.", textKo: "아, 안 오셔도 돼요. 택시 예약해 뒀어요. 아빠가 오시려면 집에서 다섯 시엔 나오셔야 돼요."},
+          {t: 10.75, who: "Kathy", whoKo: "캐시", text: "He’s up at five anyway. Hang on, let me tell him. Tom, she’s got a cab. … Well, I did ask her.", textKo: "네 아빠 어차피 다섯 시면 일어나. 잠깐만, 얘기 좀 해 줄게. 톰, 제니 택시 예약했대. … 아니, 물어봤다니까."},
+          {t: 16.15, who: "Jenny", whoKo: "정현", text: "Tell him he can pick me up when I get back. That flight gets in at noon.", textKo: "그럼 돌아오는 날 데리러 와 달라고 해 주세요. 그날은 낮 열두 시에 도착해요."},
+          {t: 21.37, who: "Kathy", whoKo: "캐시", text: "Oh, he’ll like that. Are you going to Christmas Mass there again this year?", textKo: "그래, 아빠가 좋아하겠네. 올해도 성탄 미사는 거기서 드리니?"},
+          {t: 27.29, who: "Jenny", whoKo: "정현", text: "Yeah. I told Sister Angela I’d see her on the twenty-fifth. … Mom, do you remember what my little sister called me?", textKo: "네. 안젤라 수녀님한테 25일에 뵙겠다고 했어요. … 엄마, 우리 애기가 날 뭐라고 불렀는지 기억나요?"},
+          {t: 34.03, who: "Kathy", whoKo: "캐시", text: "Oh, gosh. I know it was supposed to be unni. She had her own way of saying it, didn’t she?", textKo: "아이고, 글쎄. ‘언니’라고 하려던 건 기억나는데. 걔가 나름대로 발음하는 게 있었지?"},
+          {t: 41.51, who: "Jenny", whoKo: "정현", text: "Yeah. I used to be able to do it exactly. I tried the other day and it just sounded like me saying it wrong.", textKo: "네. 전 옛날에 그거 똑같이 따라 할 수 있었거든요. 요전에 한번 해 봤는데, 그냥 제가 ‘언니’를 잘못 발음하는 것 같더라고요."},
+          {t: 47.57, who: "Kathy", whoKo: "캐시", text: "I wish I could remember. I do remember you making us all be quiet so we could hear her say it. And then, of course, she wouldn’t.", textKo: "엄마도 기억나면 좋을 텐데. 그래도 그건 기억나. 애기 하는 거 좀 들어 보라고 네가 우리더러 다들 조용히 하랬잖아. 그럼 또 걔가 입을 꾹 다물고."},
+          {t: 57.81, who: "Jenny", whoKo: "정현", text: "She’d do it the second you left.", textKo: "엄마 아빠 가시잖아요? 그럼 바로 했어요."},
+          {t: 60.2, who: "Kathy", whoKo: "캐시", text: "She wanted you, honey. We were the ones making her say it again.", textKo: "걔는 그냥 네가 필요해서 널 부른 거잖니. 한 번 더 해 보라고 조른 건 우리고."},
+          {t: 64.97, who: "Jenny", whoKo: "정현", text: "… Yeah, we were. I’m glad you remember that, Mom.", textKo: "… 그러게요. 엄마가 그거 기억해 줘서 좋아요."},
+          {t: 69.03, who: "Kathy", whoKo: "캐시", text: "I do. Call me when you get there?", textKo: "그럼, 기억하지. 도착하면 전화 줄래?"},
+          {t: 71.78, who: "Jenny", whoKo: "정현", text: "It’ll be the middle of the night for you. I’ll text when I land, okay? Love you, Mom.", textKo: "그럼 엄마 있는 데는 한밤중일 텐데. 내리면 문자할게요. 사랑해요, 엄마."},
+          {t: 77.06, who: "Kathy", whoKo: "캐시", text: "Love you too, Jenny. Have a good flight.", textKo: "엄마도 사랑해, 제니. 잘 다녀와."}
+        ]},
       {name: "Claire Morgan", kind: "out", time: "Thursday", timeKo: "목요일", label: "work", labelKo: "직장",
         date: "Thursday, December 20, 2018", dateKo: "2018년 12월 20일 목요일", number: "+1 (612) 555-0112",
         entries: [{clock: "2:31 PM", clockKo: "오후 2:31", kind: "out", duration: "6 min 14 sec", durationKo: "6분 14초"}]},
@@ -1669,14 +1688,42 @@ window.PHONES = {
       {name: "Mom", nameKo: "엄마", kind: "out", time: "12/9/18", timeKo: "2018. 12. 9.", label: "mobile", labelKo: "휴대전화",
         date: "Sunday, December 9, 2018", dateKo: "2018년 12월 9일 일요일", number: "+1 (612) 555-0148",
         entries: [{clock: "7:52 PM", clockKo: "오후 7:52", kind: "out", duration: "12 min 40 sec", durationKo: "12분 40초"}]},
-      {name: "Dad", nameKo: "아빠", kind: "out", time: "3/10/18", timeKo: "2018. 3. 10.", label: "mobile", labelKo: "휴대전화",
+      {name: "Dad", nameKo: "아빠", kind: "in", time: "3/10/18", timeKo: "2018. 3. 10.", label: "mobile", labelKo: "휴대전화",
         date: "Saturday, March 10, 2018", dateKo: "2018년 3월 10일 토요일", number: "+1 (612) 555-0139",
-        entries: [{clock: "8:15 AM", clockKo: "오전 8:15", kind: "out", duration: "36 sec", durationKo: "36초"}],
-        audio: "./assets/audio/calls/jen-dad.mp3", seconds: 36},
+        entries: [{clock: "6:47 PM", clockKo: "오후 6:47", kind: "in", duration: "36 sec", durationKo: "36초"}],
+        audio: "./assets/audio/calls/jen-dad.mp3", seconds: 36,
+        subs: [
+          {t: 0.23, who: "Jenny", whoKo: "정현", text: "Hey, Dad. How’s it going?", textKo: "아빠, 잘 지내셨어요?"},
+          {t: 1.87, who: "Tom", whoKo: "톰", text: "Hey, kiddo. Pretty good. You got a minute?", textKo: "어, 우리 딸. 잘 지냈지. 잠깐 통화 돼?"},
+          {t: 6.77, who: "Jenny", whoKo: "정현", text: "Yeah. What’s up?", textKo: "네. 왜요?"},
+          {t: 7.88, who: "Tom", whoKo: "톰", text: "That soup you left us. Was I supposed to add water?", textKo: "네가 두고 간 수프 있잖아. 그거 물 좀 넣고 데우는 거였니?"},
+          {t: 12.92, who: "Jenny", whoKo: "정현", text: "A little. Why, is it thick?", textKo: "조금요. 왜요, 많이 걸쭉해요?"},
+          {t: 16.76, who: "Tom", whoKo: "톰", text: "My spoon’s standing up.", textKo: "숟가락이 서 있어."},
+          {t: 18.79, who: "Jenny", whoKo: "정현", text: "Okay, yeah. Add some water, Dad.", textKo: "아, 그럼 물 좀 넣으세요, 아빠."},
+          {t: 22.62, who: "Tom", whoKo: "톰", text: "Thought I’d check. It’s good, though. I’m on my second bowl.", textKo: "혹시나 해서 물어봤지. 맛은 좋아. 벌써 두 그릇째야."},
+          {t: 26.36, who: "Jenny", whoKo: "정현", text: "You waited till your second bowl to call me?", textKo: "두 그릇째 드시다가 이제야 전화하신 거예요?"},
+          {t: 29.51, who: "Tom", whoKo: "톰", text: "Well, I was hungry. I’ll let you go, Jen. Love you.", textKo: "배가 고팠거든. 그래, 제니야. 이만 끊을게. 사랑한다."},
+          {t: 33.9, who: "Jenny", whoKo: "정현", text: "Love you too, Dad.", textKo: "저도 사랑해요, 아빠."}
+        ]},
       {name: "Nora Reyes", nameKo: "노라 레이즈", kind: "in", time: "1/6/18", timeKo: "2018. 1. 6.", label: "mobile", labelKo: "휴대전화",
         date: "Saturday, January 6, 2018", dateKo: "2018년 1월 6일 토요일", number: "+1 (612) 555-0176",
         entries: [{clock: "11:32 PM", clockKo: "오후 11:32", kind: "in", duration: "48 sec", durationKo: "48초"}],
-        audio: "./assets/audio/calls/jen-nora.mp3", seconds: 48},
+        audio: "./assets/audio/calls/jen-nora.mp3", seconds: 48,
+        subs: [
+          {t: 0.34, who: "Nora", whoKo: "노라", text: "Please tell me you have a date tomorrow.", textKo: "너 내일 데이트 있다고 해 줘, 제발."},
+          {t: 3.3, who: "Jenny", whoKo: "정현", text: "I do. With you. You said brunch at eleven.", textKo: "있는데. 너랑. 열한 시에 브런치 먹자며."},
+          {t: 7.57, who: "Nora", whoKo: "노라", text: "Jenny. A date. You’re thirty and you’re gorgeous. You really wanna spend the best years of your life getting eggs with me?", textKo: "제니야. 데이트 말이야, 데이트. 너 이제 서른이지, 얼굴도 예쁘지. 그 좋은 시절을 나랑 계란이나 먹으면서 보내고 싶어?"},
+          {t: 15.18, who: "Jenny", whoKo: "정현", text: "Well, now I’m reconsidering brunch.", textKo: "듣고 보니 내일 브런치는 좀 고민되네."},
+          {t: 19.58, who: "Nora", whoKo: "노라", text: "Okay, listen. There’s a guy at work I think you’d like. Or there’s Maya. She’s cute. You want her number?", textKo: "아, 좀 들어 봐. 우리 회사에 네가 딱 좋아할 만한 남자 있거든. 아님 마야는 어때? 걔 귀엽잖아. 번호 줄까?"},
+          {t: 25.41, who: "Jenny", whoKo: "정현", text: "Does Maya know you’re handing out her number to anyone who’ll get eggs with you?", textKo: "마야는 알아? 너랑 계란 먹어 주는 사람이면 아무한테나 자기 번호 준다는 거."},
+          {t: 29.91, who: "Nora", whoKo: "노라", text: "Actually, she asked about you.", textKo: "실은 걔가 먼저 네 얘기 물어봤거든?"},
+          {t: 32.3, who: "Jenny", whoKo: "정현", text: "… What’d she ask?", textKo: "… 뭐라고 물었는데?"},
+          {t: 33.67, who: "Nora", whoKo: "노라", text: "Oh, NOW you wanna know.", textKo: "오, 이제 좀 궁금하셔?"},
+          {t: 36.0, who: "Jenny", whoKo: "정현", text: "I walked right into that.", textKo: "아, 내가 딱 걸렸네."},
+          {t: 37.48, who: "Nora", whoKo: "노라", text: "You did. I’ll tell you at brunch.", textKo: "제대로 걸렸지. 내일 브런치 먹을 때 얘기해 줄게."},
+          {t: 39.52, who: "Jenny", whoKo: "정현", text: "Eleven. And Nora? Just you.", textKo: "열한 시. 그리고 노라, 너만 와."},
+          {t: 44.04, who: "Nora", whoKo: "노라", text: "Just me.", textKo: "그래, 나만 갈게."}
+        ]},
       {name: "Mom", nameKo: "엄마", kind: "out", time: "12/25/17", timeKo: "2017. 12. 25.", label: "mobile", labelKo: "휴대전화",
         date: "Monday, December 25, 2017", dateKo: "2017년 12월 25일 월요일", number: "+1 (612) 555-0148",
         entries: [{clock: "2:18 PM", clockKo: "오후 2:18", kind: "out", duration: "9 min 5 sec", durationKo: "9분 5초"}]}
