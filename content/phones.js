@@ -889,15 +889,15 @@ window.PHONES = {
       {title:"사랑에빠짐", src:"./assets/phone/gallery/yujeong-inlove.webp", thumb:"./assets/phone/gallery/yujeong-inlove-thumb.webp", download:"./assets/phone/gallery/yujeong-inlove.jpg", file:"강유정_사랑에빠짐.jpg"},
       {title:"슬픔", src:"./assets/phone/gallery/yujeong-sad.webp", thumb:"./assets/phone/gallery/yujeong-sad-thumb.webp", download:"./assets/phone/gallery/yujeong-sad.jpg", file:"강유정_슬픔.jpg"},
       {title:"행복", src:"./assets/phone/gallery/yujeong-happy.webp", thumb:"./assets/phone/gallery/yujeong-happy-thumb.webp", download:"./assets/phone/gallery/yujeong-happy.jpg", file:"강유정_행복.jpg"},
-      {title:"행복2", src:"./assets/phone/gallery/yujeong-happy2.webp", thumb:"./assets/phone/gallery/yujeong-happy2-thumb.webp", download:"./assets/phone/gallery/yujeong-happy2.jpg", file:"강유정_행복2.jpg"},
-      {title:"와인한잔", src:"./assets/phone/gallery/yujeong-wine.webp", thumb:"./assets/phone/gallery/yujeong-wine-thumb.webp", download:"./assets/phone/gallery/yujeong-wine.jpg", file:"강유정_와인한잔.jpg"},
-      {title:"손내밀때", src:"./assets/phone/gallery/yujeong-reach.webp", thumb:"./assets/phone/gallery/yujeong-reach-thumb.webp", download:"./assets/phone/gallery/yujeong-reach.jpg", file:"강유정_손내밀때.jpg"},
-      {title:"무표정", src:"./assets/phone/gallery/yujeong-blank.webp", thumb:"./assets/phone/gallery/yujeong-blank-thumb.webp", download:"./assets/phone/gallery/yujeong-blank.jpg", file:"강유정_무표정.jpg"},
-      {title:"지침", src:"./assets/phone/gallery/yujeong-tired.webp", thumb:"./assets/phone/gallery/yujeong-tired-thumb.webp", download:"./assets/phone/gallery/yujeong-tired.jpg", file:"강유정_지침.jpg"},
       {title:"생각에잠김", src:"./assets/phone/gallery/yujeong-thought.webp", thumb:"./assets/phone/gallery/yujeong-thought-thumb.webp", download:"./assets/phone/gallery/yujeong-thought.jpg", file:"강유정_생각에잠김.jpg"},
-      {title:"안경", src:"./assets/phone/gallery/yujeong-glasses.webp", thumb:"./assets/phone/gallery/yujeong-glasses-thumb.webp", download:"./assets/phone/gallery/yujeong-glasses.jpg", file:"강유정_안경.jpg"},
-      {title:"셀카", src:"./assets/phone/gallery/yujeong-selfie.webp", thumb:"./assets/phone/gallery/yujeong-selfie-thumb.webp", download:"./assets/phone/gallery/yujeong-selfie.jpg", file:"강유정_셀카.jpg"},
-      {title:"눈오는날", src:"./assets/phone/gallery/yujeong-snow.webp", thumb:"./assets/phone/gallery/yujeong-snow-thumb.webp", download:"./assets/phone/gallery/yujeong-snow.jpg", file:"강유정_눈오는날.jpg"}
+      {title:"다정함", src:"./assets/phone/gallery/yujeong-tender.webp", thumb:"./assets/phone/gallery/yujeong-tender-thumb.webp", download:"./assets/phone/gallery/yujeong-tender.jpg", file:"강유정_다정함.jpg"},
+      {title:"손내밀때", src:"./assets/phone/gallery/yujeong-reach.webp", thumb:"./assets/phone/gallery/yujeong-reach-thumb.webp", download:"./assets/phone/gallery/yujeong-reach.jpg", file:"강유정_손내밀때.jpg"},
+      {title:"운전할때", src:"./assets/phone/gallery/yujeong-driving.webp", thumb:"./assets/phone/gallery/yujeong-driving-thumb.webp", download:"./assets/phone/gallery/yujeong-driving.jpg", file:"강유정_운전할때.jpg"},
+      {title:"내려다볼때", src:"./assets/phone/gallery/yujeong-lookdown.webp", thumb:"./assets/phone/gallery/yujeong-lookdown-thumb.webp", download:"./assets/phone/gallery/yujeong-lookdown.jpg", file:"강유정_내려다볼때.jpg"},
+      {title:"무표정", src:"./assets/phone/gallery/yujeong-blank.webp", thumb:"./assets/phone/gallery/yujeong-blank-thumb.webp", download:"./assets/phone/gallery/yujeong-blank.jpg", file:"강유정_무표정.jpg"},
+      {title:"행복2", src:"./assets/phone/gallery/yujeong-happy2.webp", thumb:"./assets/phone/gallery/yujeong-happy2-thumb.webp", download:"./assets/phone/gallery/yujeong-happy2.jpg", file:"강유정_행복2.jpg"},
+      {title:"짜증", src:"./assets/phone/gallery/yujeong-irritated.webp", thumb:"./assets/phone/gallery/yujeong-irritated-thumb.webp", download:"./assets/phone/gallery/yujeong-irritated.jpg", file:"강유정_짜증.jpg"},
+      {title:"설렘", src:"./assets/phone/gallery/yujeong-flutter.webp", thumb:"./assets/phone/gallery/yujeong-flutter-thumb.webp", download:"./assets/phone/gallery/yujeong-flutter.jpg", file:"강유정_설렘.jpg"}
     ]
   },
 
@@ -1641,15 +1641,15 @@ window.PHONES = {
       {title:"수줍을때", titleEn:"Shy", src:"./assets/phone/gallery/jen-bashful.webp", thumb:"./assets/phone/gallery/jen-bashful-thumb.webp", download:"./assets/phone/gallery/jen-bashful.jpg", file:"이정현_수줍을때.jpg"},
       {title:"슬픔", titleEn:"Sadness", src:"./assets/phone/gallery/jen-sad.webp", thumb:"./assets/phone/gallery/jen-sad-thumb.webp", download:"./assets/phone/gallery/jen-sad.jpg", file:"이정현_슬픔.jpg"},
       {title:"행복", titleEn:"Happiness", src:"./assets/phone/gallery/jen-happy.webp", thumb:"./assets/phone/gallery/jen-happy-thumb.webp", download:"./assets/phone/gallery/jen-happy.jpg", file:"이정현_행복.jpg"},
-      {title:"생각에잠김", titleEn:"Lost in thought", src:"./assets/phone/gallery/jen-thought.webp", thumb:"./assets/phone/gallery/jen-thought-thumb.webp", download:"./assets/phone/gallery/jen-thought.jpg", file:"이정현_생각에잠김.jpg"},
-      {title:"다정함", titleEn:"Tender", src:"./assets/phone/gallery/jen-tender.webp", thumb:"./assets/phone/gallery/jen-tender-thumb.webp", download:"./assets/phone/gallery/jen-tender.jpg", file:"이정현_다정함.jpg"},
-      {title:"손내밀때", titleEn:"Reaching out", src:"./assets/phone/gallery/jen-reach.webp", thumb:"./assets/phone/gallery/jen-reach-thumb.webp", download:"./assets/phone/gallery/jen-reach.jpg", file:"이정현_손내밀때.jpg"},
-      {title:"운전할때", titleEn:"Driving", src:"./assets/phone/gallery/jen-driving.webp", thumb:"./assets/phone/gallery/jen-driving-thumb.webp", download:"./assets/phone/gallery/jen-driving.jpg", file:"이정현_운전할때.jpg"},
-      {title:"내려다볼때", titleEn:"Looking down", src:"./assets/phone/gallery/jen-lookdown.webp", thumb:"./assets/phone/gallery/jen-lookdown-thumb.webp", download:"./assets/phone/gallery/jen-lookdown.jpg", file:"이정현_내려다볼때.jpg"},
-      {title:"무표정", titleEn:"Blank", src:"./assets/phone/gallery/jen-blank.webp", thumb:"./assets/phone/gallery/jen-blank-thumb.webp", download:"./assets/phone/gallery/jen-blank.jpg", file:"이정현_무표정.jpg"},
       {title:"행복2", titleEn:"Happiness 2", src:"./assets/phone/gallery/jen-happy2.webp", thumb:"./assets/phone/gallery/jen-happy2-thumb.webp", download:"./assets/phone/gallery/jen-happy2.jpg", file:"이정현_행복2.jpg"},
-      {title:"짜증", titleEn:"Irritated", src:"./assets/phone/gallery/jen-irritated.webp", thumb:"./assets/phone/gallery/jen-irritated-thumb.webp", download:"./assets/phone/gallery/jen-irritated.jpg", file:"이정현_짜증.jpg"},
-      {title:"설렘", titleEn:"Flustered", src:"./assets/phone/gallery/jen-flutter.webp", thumb:"./assets/phone/gallery/jen-flutter-thumb.webp", download:"./assets/phone/gallery/jen-flutter.jpg", file:"이정현_설렘.jpg"}
+      {title:"와인한잔", titleEn:"A glass of wine", src:"./assets/phone/gallery/jen-wine.webp", thumb:"./assets/phone/gallery/jen-wine-thumb.webp", download:"./assets/phone/gallery/jen-wine.jpg", file:"이정현_와인한잔.jpg"},
+      {title:"손내밀때", titleEn:"Reaching out", src:"./assets/phone/gallery/jen-reach.webp", thumb:"./assets/phone/gallery/jen-reach-thumb.webp", download:"./assets/phone/gallery/jen-reach.jpg", file:"이정현_손내밀때.jpg"},
+      {title:"무표정", titleEn:"Blank", src:"./assets/phone/gallery/jen-blank.webp", thumb:"./assets/phone/gallery/jen-blank-thumb.webp", download:"./assets/phone/gallery/jen-blank.jpg", file:"이정현_무표정.jpg"},
+      {title:"지침", titleEn:"Worn out", src:"./assets/phone/gallery/jen-tired.webp", thumb:"./assets/phone/gallery/jen-tired-thumb.webp", download:"./assets/phone/gallery/jen-tired.jpg", file:"이정현_지침.jpg"},
+      {title:"생각에잠김", titleEn:"Lost in thought", src:"./assets/phone/gallery/jen-thought.webp", thumb:"./assets/phone/gallery/jen-thought-thumb.webp", download:"./assets/phone/gallery/jen-thought.jpg", file:"이정현_생각에잠김.jpg"},
+      {title:"안경", titleEn:"Glasses", src:"./assets/phone/gallery/jen-glasses.webp", thumb:"./assets/phone/gallery/jen-glasses-thumb.webp", download:"./assets/phone/gallery/jen-glasses.jpg", file:"이정현_안경.jpg"},
+      {title:"셀카", titleEn:"Selfie", src:"./assets/phone/gallery/jen-selfie.webp", thumb:"./assets/phone/gallery/jen-selfie-thumb.webp", download:"./assets/phone/gallery/jen-selfie.jpg", file:"이정현_셀카.jpg"},
+      {title:"눈오는날", titleEn:"Snowy day", src:"./assets/phone/gallery/jen-snow.webp", thumb:"./assets/phone/gallery/jen-snow-thumb.webp", download:"./assets/phone/gallery/jen-snow.jpg", file:"이정현_눈오는날.jpg"}
     ]
   }
 };
