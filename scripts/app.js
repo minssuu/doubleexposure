@@ -20,13 +20,15 @@
   const nameInText = () => viewerName ? viewerName + (hasFinal(viewerName) ? "이" : "") : "애기";
   // 부르는 말 '{이름}야'는 받침이 있으면 '지민아', 없으면 '민지야'
   const personalize = text => String(text)
+    .replace(/\{이름만\}/g, () => viewerName || "○○")
     .replace(/\{이름\}야/g, () => viewerName ? viewerName + (hasFinal(viewerName) ? "아" : "야") : "애기야")
     .replace(/\{이름\}/g, nameInText());
   const tmi = window.TMI || {};
-  const titles = {entry:"", home:"", world:"세계관 & 과거 스토리", room:scenes.room.title, case:scenes.case.title,
+  const atlasImage = "./assets/img/atlas.webp";
+  const titles = {entry:"", home:"", world:"과거 스토리 & 인물 정보", atlas:"세계관", room:scenes.room.title, case:scenes.case.title,
     "novel-jen":novels.jen?.title || "", "novel-yujeong":novels.yujeong?.title || "", "tmi-jen":tmi.jen?.title || "이정현", "tmi-yujeong":tmi.yujeong?.title || "강유정"};
   // 화면마다 '뒤로'의 기준이 되는 상위 화면
-  const parents = {home:"entry", world:"home", room:"home", case:"home", "novel-jen":"world", "novel-yujeong":"world", "tmi-jen":"world", "tmi-yujeong":"world"};
+  const parents = {home:"entry", world:"home", atlas:"home", room:"home", case:"home", "novel-jen":"world", "novel-yujeong":"world", "tmi-jen":"world", "tmi-yujeong":"world"};
   const readerPages = {"novel-jen":novels.jen, "novel-yujeong":novels.yujeong};
   const profilePages = {"tmi-jen":tmi.jen, "tmi-yujeong":tmi.yujeong};
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -59,7 +61,8 @@
     // 효과음 목록: 이름 → [파일, 음량, 재생 속도를 살짝 흔들지 여부]
     const SFX = {
       key:["key",.32,true], tap:["tap",.26,true], swipe:["swipe",.2,true], unlock:["unlock",.3,false],
-      wrong:["wrong",.36,false], lock:["lock",.3,false], leather:["leather",.24,true]
+      wrong:["wrong",.36,false], lock:["lock",.3,false], leather:["leather",.24,true],
+      chime:["chime",.34,false], jet:["jet",.42,false]
     };
     for (const [name, [file]] of Object.entries(SFX)) loadEffect(name, "./assets/audio/sfx/" + file + ".wav");
     function init() {
@@ -201,6 +204,8 @@
   // 소품 크게 보기 (일기장·앨범은 책장 넘기기)
   const viewer = createViewer({frame:$("frame"), motion, play, reduced, onPage:() => sound.page(), onOpen:item => item.sound && sound.fx(item.sound), onRequestClose:() => back()});
   let viewerOrigin = null;
+  // 세계관 지도 페이지 (scripts/atlas.js)
+  const atlas = createAtlas({el, icon, play, motion, reduced, sfx:name => sound.fx(name), host:$("shell"), image:atlasImage});
   const findItem = (scene, id) => scenes[scene]?.items.find(entry => entry.id === id && entry.pages?.length);
   let playRequest = 0;
   let pendingFrame = 0;
@@ -287,7 +292,12 @@
     notice.append(el("span","","스포일러를 피하고 싶다면 채팅 후에 둘러봐 주세요."));
     const gallery = el("nav","gallery");
     gallery.setAttribute("aria-label","공간 둘러보기");
-    gallery.append(makeCard("world",titles.world,world));
+    // 맨 위 줄: 왼쪽 과거 스토리 & 인물 정보, 오른쪽 세계관 지도
+    const pair = el("div","card-pair");
+    const story = makeCard("world","",world);
+    story.querySelector("strong").replaceChildren("과거 스토리", el("br"), "& 인물 정보");
+    pair.append(story, makeCard("atlas",titles.atlas,atlasImage));
+    gallery.append(pair);
     for (const [id, scene] of Object.entries(scenes)) gallery.append(makeCard(id,scene.cardTitle,scene.card,scene.action));
     home.append(notice,gallery,makeSnow());
     return home;
@@ -382,9 +392,14 @@
     const rows = data.profile || [];
     if (rows.length) {
       const facts = el("dl","profile-facts");
-      for (const [label, value] of rows) {
+      for (const [label, value, note] of rows) {
         const row = el("div");
-        row.append(el("dt","",label), el("dd","",value));
+        const dd = el("dd");
+        const values = Array.isArray(value) ? value : [value];
+        if (values.length > 1 || note) row.className = "multi";
+        for (const v of values) dd.append(el("span","fv",personalize(v)));
+        if (note) dd.append(el("small","fn",note));
+        row.append(el("dt","",label), dd);
         facts.append(row);
       }
       wrap.append(facts);
@@ -582,7 +597,8 @@
       $("place").textContent = readerPages[page] ? "" : profilePages[page] ? "인물 소개" : titles[page];
       document.title = titles[page] ? titles[page] + " · 이중노출" : "이중노출";
       const next = page === "home" ? makeHome() : Object.hasOwn(scenes,page) ? makeScene(page)
-        : page === "world" ? makeWorld() : profilePages[page] ? makeProfile(page) : readerPages[page] ? makeReader(page) : null;
+        : page === "world" ? makeWorld() : page === "atlas" ? atlas.makePage() : profilePages[page] ? makeProfile(page) : readerPages[page] ? makeReader(page) : null;
+      previous?.destroy?.();
       surface.replaceChildren(...(next ? [next] : []));
       // 소설 화면: 그 소설의 배경 그림을 아주 어둡게 뒤에 깝니다.
       const bg = readerPages[page]?.background;
@@ -843,11 +859,50 @@
     if (!card || busy) return;
     // 카드 효과음: 소설은 책장 소리, 인물 카드(유정의 방·정현의 캐리어·이정현·강유정)는 소리 없음
     const quiet = ["room","case","tmi-jen","tmi-yujeong"].includes(card.dataset.page);
-    if (readerPages[card.dataset.page]) sound.page();
-    else if (!quiet) sound.fx("tap");
-    if (Object.hasOwn(scenes,card.dataset.page) || card.dataset.page === "world") lastCard = card.dataset.page;
+    // 소설은 바로 열지 않고 스포일러 안내창부터
+    if (readerPages[card.dataset.page]) { spoilerGate(card.dataset.page, card); return; }
+    if (!quiet) sound.fx("tap");
+    if (Object.hasOwn(scenes,card.dataset.page) || card.dataset.page === "world" || card.dataset.page === "atlas") lastCard = card.dataset.page;
     commit(card.dataset.page);
   });
+  /* ── 소설 입장 전 스포일러 안내창 ── */
+  function spoilerGate(dest, from) {
+    if ($("shell").querySelector(".gate")) return;
+    sound.fx("chime");
+    const layer = el("div","gate");
+    const box = el("div","gate-box");
+    box.setAttribute("role","alertdialog");
+    box.setAttribute("aria-modal","true");
+    box.setAttribute("aria-labelledby","gate-text");
+    const mark = el("div","gate-mark");
+    mark.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 4.5 21.5 20h-19z"/><path d="M12 10v4.6"/><circle cx="12" cy="17.2" r=".55" fill="currentColor"/></svg>';
+    const text = el("p","gate-text","인물의 과거 이야기를 열람할 수 있습니다. 채팅 내 비밀 설정들도 내포하고 있으니 스포일러에 주의하세요.");
+    text.id = "gate-text";
+    const note = el("p","gate-note","제작자는 채팅에서 서사를 먼저 경험하신 후, 상세 스토리를 읽으시길 권장드립니다.");
+    const row = el("div","gate-actions");
+    const cancel = el("button","gate-cancel","돌아가기");
+    const enter = el("button","gate-enter","입장하기");
+    row.append(cancel, enter);
+    box.append(mark, text, note, row);
+    layer.append(box);
+    $("shell").append(layer);
+    surface.inert = true;
+    play(layer,[{opacity:0}],motion.soft);
+    play(box,[{opacity:0, scale:.92, translate:"0 10px"}],motion.press);
+    focus(cancel);
+    const close = go => {
+      document.removeEventListener("keydown", onKey);
+      surface.inert = false;
+      const done = () => { layer.remove(); if (go) { sound.page(); commit(dest); } else focus(from); };
+      const anim = play(layer,[{opacity:1},{opacity:0}],{duration:200, easing:"ease"},{fill:"forwards"});
+      if (anim) anim.finished.then(done, done); else done();
+    };
+    const onKey = e => { if (e.key === "Escape") { e.preventDefault(); close(false); } };
+    document.addEventListener("keydown", onKey);
+    cancel.addEventListener("click", () => { sound.fx("tap"); close(false); });
+    enter.addEventListener("click", () => close(true));
+    layer.addEventListener("click", e => { if (e.target === layer) close(false); });
+  }
   // 바깥 틀이 밀려 올라가면 바로 되돌립니다(overflow:clip을 못 쓰는 브라우저 대비).
   for (const node of [$("frame"), $("shell")]) node.addEventListener("scroll",() => { if (node.scrollTop || node.scrollLeft) node.scrollTop = node.scrollLeft = 0; });
   window.addEventListener("scroll",() => { if (scrollY || scrollX) scrollTo(0,0); });

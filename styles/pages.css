@@ -49,7 +49,7 @@ button.mast-title:focus-visible {outline:2px solid #ddf4ff; outline-offset:2px}
 /* ── 세계관 페이지 ─────────────────────────────── */
 .world-page {min-height:100%; width:calc(100% - 6.6cqw); margin:auto; display:flex; flex-direction:column; gap:3cqw; padding:2cqw 0 4cqw}
 /* 비주얼 영상: 상단 로고 뒤까지 꽉 채운 배경, 아래는 페이지 색으로 서서히 사라짐 */
-body:is([data-page="world"],[data-page="tmi-jen"],[data-page="tmi-yujeong"]) #surface {top:0}
+body:is([data-page="world"],[data-page="atlas"],[data-page="tmi-jen"],[data-page="tmi-yujeong"]) #surface {top:0}
 .world-page {padding-top:0}
 .world-hero {
   position:relative; margin:0 -3.3cqw; height:calc(var(--head) + 60cqw); overflow:hidden; background:#0d151c var(--photo) center / cover;
@@ -171,3 +171,154 @@ body:is([data-page="novel-jen"],[data-page="novel-yujeong"]) #surface {
 .pl-tile.has-cover .pl-kicker,.pl-tile.has-cover .pl-copy {text-shadow:0 1px 6px #000c, 0 0 2px #0008}
 .pl-head .pl-art.has-cover {background:#151b22 var(--cover) center / cover}
 .pl-head .pl-art.has-cover:before,.pl-head .pl-art.has-cover .pl-cover-name,.pl-head .pl-art.has-cover .pl-glow {display:none}
+
+/* ── 메인: 맨 위 줄 두 칸 (과거 스토리 & 인물 정보 / 세계관) ── */
+.card-pair {min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:2.25cqw}
+.card-pair .card {padding:3.4cqw 3.8cqw}
+.card-pair .card strong {font-size:clamp(1rem,5.1cqw,3.4rem); line-height:1.22}
+.card-pair .card.world:before {background-position:24% 50%}
+.card-pair .card.atlas {flex-direction:row; align-items:flex-end; justify-content:space-between}
+.card-pair .card.atlas:before {background-position:30% 50%}
+.card-pair .card.atlas:after {background:linear-gradient(15deg,#0c1626f0,#0c162666 60%,transparent 90%)}
+.card-pair .card svg {width:5cqw; height:5cqw; margin-bottom:.5cqw; flex:none}
+
+/* ── 세계관 지도 페이지 ── */
+.atlas-page {min-height:100%; width:calc(100% - 6.6cqw); margin:auto; display:flex; flex-direction:column; gap:3.4cqw; padding:0 0 6cqw}
+.atlas-hero {height:calc(var(--head) + 52cqw); background-position:30% 50%}
+.atlas-title {position:absolute; z-index:1; left:4.6cqw; right:4.6cqw; bottom:15cqw; display:grid; gap:1cqw; text-shadow:0 2px 12px #000c}
+.atlas-title small {font-size:clamp(.6rem,2.5cqw,1.6rem); letter-spacing:.3em; color:#c7d5e2; font-weight:600}
+.atlas-title h1 {margin:0; font-family:var(--serif); font-size:clamp(1.6rem,9cqw,6rem); font-weight:700; letter-spacing:-.02em; color:#fff; line-height:1.1}
+.atlas-hero .atlas-title p {position:static; margin:.6cqw 0 0; font-size:clamp(.74rem,3.2cqw,2rem); color:#dbe4ec}
+.atlas-card {position:relative; z-index:1; margin-top:-13cqw; border-radius:2.8cqw; padding:3.4cqw; background:#111b27eb; box-shadow:0 1.4cqw 5cqw #0007, inset 0 0 0 1px #ffffff10; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
+.atlas-head {display:flex; align-items:center; gap:2.2cqw; margin:0 .4cqw 2.6cqw; min-height:8cqw}
+.atlas-code {font-size:clamp(.56rem,2.4cqw,1.5rem); font-weight:700; letter-spacing:.24em; color:#f2d9a6; border:1px solid #f2d9a666; border-radius:99px; padding:.7cqw 2cqw .6cqw 2.3cqw}
+.atlas-name {font-family:var(--serif); font-size:clamp(.9rem,4.3cqw,2.8rem); font-weight:700; color:#f2f5f8; letter-spacing:-.02em}
+.atlas-out {margin-left:auto; display:flex; align-items:center; gap:.6cqw; font-size:clamp(.66rem,2.9cqw,1.8rem); color:#dbe4ec; padding:1.2cqw 2.4cqw 1.2cqw 1.6cqw; border-radius:99px; background:#ffffff12}
+.atlas-out svg {width:3.6cqw; height:3.6cqw}
+.atlas-map {position:relative; width:100%; border-radius:2cqw; overflow:hidden; background:#0e1722; box-shadow:inset 0 0 0 1px #ffffff12; touch-action:manipulation}
+.atlas-map > svg {position:absolute; inset:0; width:100%; height:100%; stroke:none; fill:none; stroke-width:1}
+.atlas-map .hatch {stroke:#9fb6cc; stroke-opacity:.13; stroke-width:.8}
+.atlas-map .land-shape,.atlas-map .state-shape {fill:#18232f; stroke:#cfdbe6; stroke-opacity:.5; stroke-width:1; vector-effect:non-scaling-stroke}
+.atlas-map .state-shape {fill:#1a2634; stroke:none}
+.atlas-map .state-line {stroke:#e3ebf3; stroke-opacity:.75; stroke-width:1.4; vector-effect:non-scaling-stroke}
+.atlas-map .lake-shape {stroke:#8fb4d6; stroke-opacity:.5; vector-effect:non-scaling-stroke}
+.atlas-map .lake {fill:#22374c; stroke:#8fb4d6; stroke-opacity:.6; vector-effect:non-scaling-stroke}
+.atlas-map .graticule {stroke:#fff; stroke-opacity:.06; stroke-dasharray:2 5; vector-effect:non-scaling-stroke}
+.atlas-map .river-band {stroke:#3e5f80; stroke-opacity:.75; stroke-linecap:round; stroke-linejoin:round}
+.atlas-map .river-line {stroke:#93b8da; stroke-opacity:.85; stroke-width:1.3; vector-effect:non-scaling-stroke; stroke-linecap:round}
+.atlas-map .river-line.minor {stroke-opacity:.55; stroke-width:1}
+.atlas-map .border {fill:#ffffff06; stroke:#e9eff5; stroke-opacity:.42; stroke-dasharray:4 4; vector-effect:non-scaling-stroke}
+.atlas-map .bridge {stroke:#cfdbe6; stroke-opacity:.4; stroke-dasharray:2 3; vector-effect:non-scaling-stroke}
+.atlas-map .road {stroke:#cfdbe6; stroke-opacity:.26; stroke-width:1.2; vector-effect:non-scaling-stroke; stroke-linecap:round}
+.atlas-map .park {fill:#5f9a7a26; stroke:#93c9a6; stroke-opacity:.45; vector-effect:non-scaling-stroke}
+.atlas-map .mount path {stroke:#cfdbe6; stroke-opacity:.32; stroke-width:1.2; stroke-linejoin:round}
+.atlas-map text {font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif; fill:#dfe7ef; paint-order:stroke; stroke:#0e1722; stroke-width:3px; stroke-linejoin:round}
+.atlas-map .lbl.s text {font-size:10px; fill-opacity:.62}
+.atlas-map .lbl.m text {font-size:12px; font-weight:600; fill-opacity:.82}
+.atlas-map .lbl.l text {font-family:var(--serif); font-size:17px; font-weight:700; letter-spacing:.32em; fill-opacity:.86}
+.atlas-map .lbl.sea text {font-family:var(--serif); font-size:13px; font-style:italic; letter-spacing:.45em; fill-opacity:.36}
+.atlas-map .lbl.river text {font-size:9.5px; font-style:italic; fill:#9cc0e0; fill-opacity:.85; letter-spacing:.06em}
+.atlas-map .lbl.state text {font-size:9px; letter-spacing:.22em; fill-opacity:.36; font-weight:600}
+.atlas-map .lbl.park text {font-size:9px; fill:#a6d6b6; fill-opacity:.8}
+.atlas-map .overview,.atlas-map .zoom-detail,.atlas-map .zoom-labels,.atlas-map .spot {transition:opacity .55s ease}
+.atlas-map .zoom-detail,.atlas-map .zoom-labels {opacity:0}
+.atlas-map .zoom-detail.on,.atlas-map .zoom-labels.on {opacity:1}
+.atlas-map svg.is-zoomed .overview {opacity:0; pointer-events:none}
+.atlas-map .spot.in-zoom {opacity:0; pointer-events:none}
+.atlas-map svg[data-zoom="seoul"] .spot.z-seoul,.atlas-map svg[data-zoom="mpls"] .spot.z-mpls {opacity:1; pointer-events:auto}
+.atlas-map .spot,.atlas-map .cluster {cursor:pointer; outline:none}
+.atlas-map .spot-hit {fill:transparent}
+.atlas-map .spot-dot {fill:#f2d29b; stroke:#0e1722; stroke-width:1.5px}
+.atlas-map .spot-ring {fill:none; stroke:#f2d29b; stroke-width:1.2px; stroke-opacity:.6; transform-box:fill-box; transform-origin:center; animation:spot-pulse 2.6s ease-out infinite}
+.atlas-map .spot-name {font-size:11px; font-weight:600; fill:#f7efe0}
+.atlas-map .spot.on .spot-dot {fill:#fff; r:5.6px}
+.atlas-map .spot.on .spot-ring {stroke:#fff; stroke-opacity:.9; animation-duration:1.6s}
+.atlas-map .spot.on .spot-name {fill:#fff; font-size:12px}
+.atlas-map .spot:focus-visible .spot-ring {stroke:#ddf4ff; stroke-width:2px}
+.atlas-map .cluster-pill {fill:#f2d29b; stroke:#0e1722; stroke-width:1.5px}
+.atlas-map .cluster text {font-size:11.5px; font-weight:700; fill:#18222e; stroke:none; letter-spacing:.02em}
+.atlas-map .cluster-pulse {fill:none; stroke:#f2d29b; stroke-width:1.2px; transform-box:fill-box; transform-origin:center; animation:cluster-pulse 2.4s ease-out infinite}
+@keyframes spot-pulse {0% {transform:scale(.6); opacity:.9} 80%,100% {transform:scale(1.9); opacity:0}}
+@keyframes cluster-pulse {0% {transform:scale(1.1,.9); opacity:.7} 80%,100% {transform:scale(2.6,1.7); opacity:0}}
+@media (prefers-reduced-motion:reduce) {.atlas-map .spot-ring,.atlas-map .cluster-pulse {animation:none}}
+.atlas-overlay {position:absolute; inset:0; pointer-events:none}
+.atlas-scale {position:absolute; left:3cqw; bottom:2.6cqw; display:grid; gap:.6cqw; font-size:10px; color:#dfe7efb3; letter-spacing:.04em}
+.atlas-scale i {display:block; height:5px; border:1px solid #dfe7efb3; border-top:0; transition:width .2s}
+.atlas-compass {position:absolute; right:2.6cqw; top:2.4cqw; width:9cqw; display:grid; justify-items:center; color:#dfe7ef}
+.atlas-compass svg {width:100%; height:auto; stroke:none}
+.atlas-compass .c-ring {fill:none; stroke:#dfe7ef55; stroke-width:1}
+.atlas-compass .c-needle {fill:#dfe7ef44}
+.atlas-compass .c-north {fill:#f2d29b}
+.atlas-compass b {font-size:9px; letter-spacing:.1em; margin-top:-.4cqw; color:#f2d29bcc}
+.atlas-inset-box {position:absolute; right:2.4cqw; bottom:2.4cqw; width:27cqw; padding:1.2cqw 1.4cqw .6cqw; border-radius:1.4cqw; background:#0e1722cc; box-shadow:inset 0 0 0 1px #ffffff14; transition:opacity .5s}
+.atlas-inset-box small {display:block; text-align:right; font-size:8px; letter-spacing:.2em; color:#dfe7ef88}
+.atlas-inset {width:100%; height:auto; display:block}
+.atlas-inset .inset-us {fill:#ffffff10; stroke:#dfe7efaa; stroke-width:1; vector-effect:non-scaling-stroke}
+.atlas-inset .inset-mn {fill:#f2d29b; stroke:none}
+.atlas-card.zoomed .atlas-inset-box {opacity:0}
+.atlas-info {margin-top:3cqw; min-height:22cqw; padding:3.6cqw 4cqw; border-radius:2.2cqw; background:#ffffff08; box-shadow:inset 0 0 0 1px #ffffff0d}
+.atlas-hint {margin:0; height:100%; display:grid; place-items:center; min-height:14.8cqw; text-align:center; font-size:clamp(.72rem,3.1cqw,2rem); color:#9fb0c2}
+.ai-top {display:flex; align-items:center; gap:2cqw; flex-wrap:wrap}
+.ai-place {font-size:clamp(.66rem,2.9cqw,1.8rem); color:#f2d29b; letter-spacing:.02em}
+.ai-who {margin-left:auto; font-size:clamp(.6rem,2.6cqw,1.6rem); color:#dbe4ec; padding:.5cqw 2cqw; border-radius:99px; background:#ffffff14}
+.atlas-info h2 {margin:1.4cqw 0 1.2cqw; font-family:var(--serif); font-size:clamp(1.02rem,5.4cqw,3.6rem); font-weight:700; letter-spacing:-.02em; color:#fff; line-height:1.3}
+.atlas-info p {margin:0; font-size:clamp(.78rem,3.5cqw,2.3rem); line-height:1.7; color:#dbe2ea; word-break:keep-all}
+.atlas-list {display:flex; flex-wrap:wrap; gap:1.6cqw; margin-top:3cqw}
+.atlas-chip {display:flex; align-items:center; gap:1.2cqw; padding:1.5cqw 2.8cqw 1.5cqw 2.2cqw; border-radius:99px; font-size:clamp(.66rem,2.9cqw,1.8rem); color:#dbe4ec; background:#ffffff0d; box-shadow:inset 0 0 0 1px #ffffff12; transition:background .25s, color .25s, scale var(--press-dur) var(--press)}
+.atlas-chip i {width:1.6cqw; height:1.6cqw; border-radius:50%; background:#f2d29b}
+.atlas-chip.on {background:#f2d29b; color:#18222e}
+.atlas-chip.on i {background:#18222e}
+.atlas-chip:active {scale:.95}
+
+/* 탑승권 버튼 */
+.atlas-ticket {
+  position:relative; width:100%; display:grid; grid-template-columns:1fr 24cqw; text-align:left; color:#1c2633;
+  border-radius:2.4cqw; background:linear-gradient(120deg,#f4efe4,#e9e1d1); box-shadow:0 1.6cqw 4cqw #0007;
+  -webkit-mask:radial-gradient(circle 2.4cqw at calc(100% - 24cqw) 0,#0000 98%,#000) top / 100% 51% no-repeat, radial-gradient(circle 2.4cqw at calc(100% - 24cqw) 100%,#0000 98%,#000) bottom / 100% 51% no-repeat;
+  mask:radial-gradient(circle 2.4cqw at calc(100% - 24cqw) 0,#0000 98%,#000) top / 100% 51% no-repeat, radial-gradient(circle 2.4cqw at calc(100% - 24cqw) 100%,#0000 98%,#000) bottom / 100% 51% no-repeat;
+  transition:scale var(--press-dur) var(--press), translate .3s;
+}
+.atlas-ticket:active {scale:.97}
+.atlas-ticket:hover {translate:0 -2px}
+.tk-main {display:grid; gap:1cqw; padding:4cqw 4.4cqw 3.8cqw}
+.tk-kicker {font-size:clamp(.54rem,2.3cqw,1.4rem); letter-spacing:.18em; font-weight:700; color:#8a7b62}
+.tk-route {display:flex; align-items:center; gap:3cqw}
+.tk-route b {font-size:clamp(1.3rem,8.4cqw,5.4rem); font-weight:800; letter-spacing:.02em; line-height:1}
+.tk-plane {flex:1; position:relative; height:6cqw; display:grid; place-items:center}
+.tk-plane:before {content:""; position:absolute; left:0; right:0; top:50%; border-top:1.5px dashed #1c263355}
+.tk-plane svg {position:relative; width:6cqw; height:6cqw; color:#1c2633; background:linear-gradient(120deg,#f4efe4,#ede6d8); padding:0 1cqw; box-sizing:content-box}
+.tk-names {display:flex; justify-content:space-between; font-size:clamp(.64rem,2.8cqw,1.8rem); color:#5d5a52}
+.tk-stub {display:grid; align-content:center; justify-items:center; gap:.8cqw; border-left:2px dashed #1c263333; padding:3cqw 2cqw}
+.tk-stub small {font-size:clamp(.5rem,2.1cqw,1.3rem); letter-spacing:.2em; color:#8a7b62; font-weight:700}
+.tk-stub strong {font-family:var(--serif); font-size:clamp(.8rem,3.9cqw,2.6rem); font-weight:700; color:#1c2633}
+.tk-stub svg {width:5cqw; height:5cqw; color:#1c2633; transition:translate .3s}
+.atlas-ticket:hover .tk-stub svg {translate:4px 0}
+
+/* 비행기 전환 */
+.flight {position:absolute; inset:0; z-index:30; overflow:hidden; pointer-events:auto}
+.flight-sky {position:absolute; inset:0; opacity:0; background:linear-gradient(180deg,#7f9cbc 0%,#b9cbdc 45%,#e8eef4 100%)}
+.flight .cloud {position:absolute; aspect-ratio:2.3 / 1; border-radius:50%; opacity:0; filter:blur(7px);
+  background:radial-gradient(ellipse at 50% 60%,#fff 0 38%,#f3f6fa 52%,#ffffff00 70%),radial-gradient(ellipse at 28% 45%,#fff 0 30%,#ffffff00 58%),radial-gradient(ellipse at 72% 40%,#fff 0 26%,#ffffff00 55%)}
+.flight-plane {position:absolute; left:0; top:0; width:26%; filter:drop-shadow(0 6px 10px #1c2a3a55)}
+.flight-plane svg {width:100%; height:auto; stroke:none}
+.flight-trail {position:absolute; left:0; top:0; width:70%; height:2px; opacity:0; transform-origin:left center; background:linear-gradient(90deg,#ffffff00,#ffffffcc)}
+
+/* 소설 입장 전 스포일러 안내 */
+.gate {position:absolute; inset:0; z-index:40; display:grid; place-items:center; padding:6cqw; background:#060b12b8; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px)}
+.gate-box {width:min(100%,560px); display:grid; justify-items:center; text-align:center; gap:3cqw; padding:7cqw 6cqw 5cqw; border-radius:3.4cqw; background:linear-gradient(160deg,#1d2a3a,#141e2b); box-shadow:0 2cqw 7cqw #000a, inset 0 0 0 1px #ffffff14}
+.gate-mark {width:12cqw; height:12cqw; display:grid; place-items:center; border-radius:50%; background:#f2d29b1f; color:#f2d29b}
+.gate-mark svg {width:58%; height:58%; stroke-width:1.7}
+.gate-text {margin:0; font-family:var(--serif); font-size:clamp(.86rem,4cqw,2.6rem); line-height:1.75; color:#f2f5f8; word-break:keep-all; text-wrap:balance}
+.gate-note {margin:-.6cqw 0 1.4cqw; font-size:clamp(.66rem,2.9cqw,1.8rem); line-height:1.65; color:#9fb0c2; word-break:keep-all; text-wrap:balance}
+.gate-actions {width:100%; display:grid; grid-template-columns:1fr 1fr; gap:2.4cqw}
+.gate-actions button {height:12cqw; max-height:56px; border-radius:2cqw; font-size:clamp(.8rem,3.6cqw,2.3rem); font-weight:600; transition:scale var(--press-dur) var(--press), background .2s}
+.gate-actions button:active {scale:.95}
+.gate-cancel {background:#ffffff12; color:#dbe4ec}
+.gate-enter {background:#f2d29b; color:#18222e}
+
+/* 인물 정보: 여러 줄 항목 */
+.profile-facts div.multi {align-items:flex-start}
+.profile-facts dd {text-align:right}
+.profile-facts div.multi dd {display:grid; justify-items:end; gap:1cqw}
+.profile-facts .fn {font-size:clamp(.66rem,2.9cqw,1.8rem); font-weight:400; color:#9fb0c2; letter-spacing:0}
+.atlas-hero {background-image:linear-gradient(180deg,#0b132000 20%,#0b1320a6 62%,#0b1320 100%), var(--photo)}
