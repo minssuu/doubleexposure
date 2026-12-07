@@ -38,7 +38,7 @@
       const hero = el("div","world-hero atlas-hero");
       if (image) hero.style.setProperty("--photo", "url(" + JSON.stringify(new URL(image, document.baseURI).href) + ")");
       const head = el("div","atlas-title");
-      head.append(el("small","","WORLD MAP"), el("h1","","세계관"), el("p","","지도 위 장소를 눌러 보세요."));
+      head.append(el("small","","WORLD MAP"), el("h1","","세계관"));
       hero.append(head);
       const card = el("section","atlas-card");
       const stage = el("div","atlas-stage");
@@ -224,7 +224,7 @@
       const spotNodes = new Map();
       const sideOf = {};
       // 글자가 겹치지 않도록 장소마다 이름표 방향을 정해 둡니다.
-      const SIDE = {icn:"b", church:"t", kang:"b", hq:"r", artcenter:"r", office:"b", "jen-seoul":"t", bennett:"b", "jen-apt":"l", northfield:"r", umn:"b"};
+      const SIDE = {icn:"b", church:"t", kang:"b", hq:"r", artcenter:"r", "jen-seoul":"t", bennett:"b", "jen-apt":"t", northfield:"r"};
       for (const s of conf.spots) {
         const node = pinAt(s.lat, s.lon, layers.spots, "spot" + (s.zoom ? " in-zoom z-" + s.zoom : " overview"));
         node.setAttribute("tabindex","0");
@@ -249,7 +249,7 @@
         node.setAttribute("tabindex","0");
         node.setAttribute("role","button");
         node.setAttribute("aria-label", z.label + " 확대해서 보기");
-        const label = z.label + "  " + z.count;
+        const label = z.label + "  " + conf.spots.filter(s => s.zoom === key).length;
         const w = 22 + label.length * 7.6;
         node.append(svgEl("circle", {r:16}, "cluster-pulse"));
         node.append(svgEl("rect", {x:-w / 2, y:-13, width:w, height:26, rx:13}, "cluster-pill"));
@@ -285,16 +285,9 @@
 
       const info = el("div","atlas-info");
       info.setAttribute("aria-live","polite");
-      const list = el("div","atlas-list");
-      for (const s of conf.spots) {
-        const chip = el("button","atlas-chip");
-        chip.dataset.spot = s.id;
-        chip.append(el("i"), el("span","",s.title));
-        chip.addEventListener("click", () => select(s.id, true, true));
-        list.append(chip);
-      }
-      card.replaceChildren(head, frame, info, list);
+      card.replaceChildren(head, frame, info);
       card.dataset.country = conf.code.toLowerCase();
+      card.classList.remove("zoomed");
 
       // ── 보기 상자(viewBox) 움직임 ──
       let view = [0, 0, W, H], zoomKey = "", anim = 0;
@@ -354,33 +347,27 @@
       function clearSelection() {
         selected = "";
         for (const n of spotNodes.values()) n.classList.remove("on");
-        for (const c of list.children) c.classList.remove("on");
         showInfo(null);
       }
       function showInfo(s) {
         info.replaceChildren();
-        if (!s) {
-          info.classList.remove("filled");
-          info.append(el("p","atlas-hint", zoomKey ? "확대한 지도에서 장소를 골라 보세요." : "핀을 누르면 장소 이야기가 여기 떠요."));
-          return;
-        }
-        info.classList.add("filled");
+        // 장소를 고르기 전에는 설명 칸을 숨겨 둡니다.
+        info.hidden = !s;
+        if (!s) return;
         const top = el("div","ai-top");
         top.append(el("small","ai-place", s.place));
         if (s.who) top.append(el("span","ai-who", s.who));
         info.append(top, el("h2","", s.title), el("p","", s.text));
         if (!reduced.matches) info.animate([{opacity:0, translate:"0 6px"},{opacity:1, translate:"0 0"}], {duration:420, easing:"cubic-bezier(.25,.8,.25,1)"});
       }
-      function select(id, sound, fromList) {
+      function select(id, sound) {
         const s = conf.spots.find(x => x.id === id);
         if (!s) return;
         if (sound) sfx("tap");
         const apply = () => {
           selected = id;
           for (const [k2, n] of spotNodes) n.classList.toggle("on", k2 === id);
-          for (const c of list.children) c.classList.toggle("on", c.dataset.spot === id);
           showInfo(s);
-          if (fromList) info.scrollIntoView?.({block:"nearest", behavior:reduced.matches ? "auto" : "smooth"});
         };
         const need = s.zoom || "";
         if (need !== zoomKey) zoomTo(need, apply); else apply();

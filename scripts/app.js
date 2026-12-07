@@ -480,7 +480,7 @@
   }
   surface.addEventListener("scroll",() => {
     // 배경 영상 위로 글이 올라오면 상단 로고 뒤를 어둡게 깔아 겹쳐 보이지 않게 합니다.
-    document.body.classList.toggle("mast-solid", surface.scrollTop > surface.clientWidth * .45);
+    document.body.classList.toggle("mast-solid", surface.scrollTop > surface.clientWidth * (page === "atlas" ? .1 : .45));
     const bar = surface.querySelector(".reader-progress i");
     if (!bar) return;
     const max = surface.scrollHeight - surface.clientHeight;
